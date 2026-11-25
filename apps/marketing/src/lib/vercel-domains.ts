@@ -40,6 +40,18 @@ export type VercelTenantDomainProvisioningResult = {
   verification: VercelProjectDomainVerification[]
 }
 
+/**
+ * Whether onboarding may send the owner straight to the new cooperative host.
+ * A failed or unverified attach leaves the host without a Vercel certificate,
+ * so the browser fails the TLS handshake. `skipped` means provisioning isn't
+ * set up here (local dev), where hosts are served without attaching.
+ */
+export function canHandOffToProvisionedHost(
+  status: VercelProvisioningStatus
+) {
+  return status === "verified" || status === "skipped"
+}
+
 const vercelProvisioningErrorCauses = new WeakMap<
   VercelTenantDomainProvisioningResult,
   unknown

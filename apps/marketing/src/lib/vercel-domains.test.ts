@@ -1,5 +1,17 @@
 import { describe, expect, it } from "bun:test"
-import { getVercelProvisioningConfig } from "./vercel-domains"
+import {
+  canHandOffToProvisionedHost,
+  getVercelProvisioningConfig,
+} from "./vercel-domains"
+
+describe("handoff to a provisioned host", () => {
+  it("only hands off when the host is attached or attach isn't set up", () => {
+    expect(canHandOffToProvisionedHost("verified")).toBe(true)
+    expect(canHandOffToProvisionedHost("skipped")).toBe(true)
+    expect(canHandOffToProvisionedHost("failed")).toBe(false)
+    expect(canHandOffToProvisionedHost("pending_verification")).toBe(false)
+  })
+})
 
 describe("Vercel provisioning config", () => {
   it("uses the legacy marketing token only for the branch-pinned Preview setup", () => {

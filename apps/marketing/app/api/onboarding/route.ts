@@ -25,6 +25,7 @@ import {
   buildOnboardingWorkspaceUrls,
   buildWorkspaceSessionHandoffAction,
 } from "@/lib/tenant-workspace-urls"
+import { canHandOffToProvisionedHost } from "@/lib/vercel-domains"
 import { provisionTenantDomainOnVercel } from "@/lib/vercel-domains.server"
 import { getMarketingErrorResponse } from "@/lib/error-response"
 import { getMarketingServerErrorResponse } from "@/lib/error-response.server"
@@ -174,12 +175,18 @@ export async function POST(request: Request) {
 
     // Minted last, after the email and QA previews are built, so the one-time
     // token can only ever appear in this response's `sessionHandoff` field.
-    const sessionHandoff = await createSessionHandoff({
-      dashboardUrl,
-      ownerUserId: result.ownerUserId,
-      tenantId: result.tenant.id,
-      tenantSlug: result.tenant.slug,
-    })
+    // Skipped when the host wasn't attached: it would fail the TLS handshake.
+    // The client then shows "Your workspace is ready" with the domain notice.
+    const sessionHandoff = canHandOffToProvisionedHost(
+      vercelDomainProvisioning.status
+    )
+      ? await createSessionHandoff({
+          dashboardUrl,
+          ownerUserId: result.ownerUserId,
+          tenantId: result.tenant.id,
+          tenantSlug: result.tenant.slug,
+        })
+      : undefined
     const exposeQaArtifacts = process.env.NODE_ENV !== "production"
     const domainPublicMessage =
       vercelDomainProvisioning.status === "failed"

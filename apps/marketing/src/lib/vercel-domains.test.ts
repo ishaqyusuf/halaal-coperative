@@ -39,6 +39,22 @@ describe("Vercel provisioning config", () => {
     expect(production.token).toBeNull()
   })
 
+  it("uses the legacy token in Production once the dashboard project is named", () => {
+    const production = getVercelProvisioningConfig({
+      HALAAL_VEST_VERCEL_API_TOKEN: "legacy-token",
+      HALAAL_VEST_VERCEL_PROJECT_ID: "prj_unknown",
+      HALAAL_VEST_VERCEL_TEAM_ID: "team_legacy",
+      VERCEL_PROJECT_ID: "prj_dashboard",
+    })
+    expect(production).toMatchObject({
+      gitBranch: null,
+      isConfigured: true,
+      projectIdOrName: "prj_dashboard",
+      teamId: "team_legacy",
+      token: "legacy-token",
+    })
+  })
+
   it("prefers the standard names when set", () => {
     expect(
       getVercelProvisioningConfig({

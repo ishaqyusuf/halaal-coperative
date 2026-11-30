@@ -17,7 +17,10 @@ export function assertBuildMatchesSubmission(
   }
 ) {
   const build = record(buildValue)
-  const project = record(build?.project)
+  // eas-cli 24+ reports `app` and `updateChannel.name` where 16.x reported
+  // `project` and `channel`; accept either shape.
+  const project = record(build?.project) ?? record(build?.app)
+  const channel = build?.channel ?? record(build?.updateChannel)?.name
   const expectedProfile = input.target === "prod" ? "production" : "store-qa"
   if (
     !build ||
@@ -25,7 +28,7 @@ export function assertBuildMatchesSubmission(
     build.status !== "FINISHED" ||
     build.platform !== input.platform.toUpperCase() ||
     build.buildProfile !== expectedProfile ||
-    build.channel !== expectedProfile ||
+    channel !== expectedProfile ||
     build.distribution !== "STORE" ||
     project?.id !== input.projectId
   ) {

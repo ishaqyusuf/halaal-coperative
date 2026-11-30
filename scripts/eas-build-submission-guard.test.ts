@@ -36,6 +36,37 @@ describe("EAS submission build identity", () => {
     ).not.toThrow()
   })
 
+  test("accepts the eas-cli 24+ build:view shape (app, updateChannel)", () => {
+    const { channel: _channel, project: _project, ...rest } = storeQaBuild
+    const modern = {
+      ...rest,
+      platform: "IOS",
+      buildProfile: "production",
+      updateChannel: { id: "c", name: "production" },
+      app: { id: projectId, slug: "halaalvest" },
+    }
+    expect(() =>
+      assertBuildMatchesSubmission(modern, {
+        buildId,
+        platform: "ios",
+        projectId,
+        target: "prod",
+      })
+    ).not.toThrow()
+    expect(() =>
+      assertBuildMatchesSubmission(
+        { ...modern, updateChannel: { name: "store-qa" } },
+        { buildId, platform: "ios", projectId, target: "prod" }
+      )
+    ).toThrow()
+    expect(() =>
+      assertBuildMatchesSubmission(
+        { ...modern, app: { id: "other" } },
+        { buildId, platform: "ios", projectId, target: "prod" }
+      )
+    ).toThrow()
+  })
+
   test("rejects validation builds and every mismatched identity field", () => {
     const input = {
       buildId,

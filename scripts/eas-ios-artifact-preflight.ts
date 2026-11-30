@@ -88,8 +88,10 @@ function readEntryText(path: string, entry: string) {
 
 // The app uses the fingerprint runtime policy, so the expected runtime is the
 // exact value EAS recorded for the selected build, never the app version.
+// eas-cli 16.x reports `runtimeVersion`; 24+ reports `runtime.version`.
 export function easBuildRuntimeVersion(buildValue: unknown) {
-  const runtimeVersion = record(buildValue)?.runtimeVersion
+  const build = record(buildValue)
+  const runtimeVersion = build?.runtimeVersion ?? record(build?.runtime)?.version
   return typeof runtimeVersion === "string" && runtimeVersion.trim()
     ? runtimeVersion
     : undefined

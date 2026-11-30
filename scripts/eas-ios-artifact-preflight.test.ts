@@ -190,6 +190,10 @@ describe("exact iOS IPA preflight", () => {
     expect(easBuildRuntimeVersion({ runtimeVersion: fingerprintRuntime })).toBe(
       fingerprintRuntime
     )
+    expect(
+      easBuildRuntimeVersion({ runtime: { id: "r", version: fingerprintRuntime } })
+    ).toBe(fingerprintRuntime)
+    expect(easBuildRuntimeVersion({ runtime: { version: "" } })).toBeUndefined()
   })
 
   test("downloads the selected IPA, checks it, and records its digest", async () => {

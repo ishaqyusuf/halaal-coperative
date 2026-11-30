@@ -2,7 +2,17 @@
 
 const fs = require("node:fs/promises")
 const path = require("node:path")
-const plist = require("@expo/plist").default
+// @expo/plist is not a direct dependency of the app. Resolve it through the
+// @expo/config-plugins that expo ships, so the isolated Bun 1.3.0 install
+// (the layout EAS builds with) finds it as well as the hoisted local one.
+const configPluginsDir = path.dirname(
+  require.resolve("@expo/config-plugins/package.json", {
+    paths: [path.dirname(require.resolve("expo/package.json"))],
+  })
+)
+const plist = require(
+  require.resolve("@expo/plist", { paths: [configPluginsDir] })
+).default
 const {
   IOSConfig,
   withEntitlementsPlist,

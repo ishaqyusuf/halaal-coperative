@@ -7,7 +7,7 @@ import { assistantSuggestions } from "@halaalvest/assistant/suggestions"
 import { useIsFocused } from "@react-navigation/native"
 import { useRouter } from "expo-router"
 import { useEffect, useMemo, useState } from "react"
-import { AccessibilityInfo, AppState, View } from "react-native"
+import { AccessibilityInfo, AppState, Text as RNText, View } from "react-native"
 import { useReducedMotion } from "react-native-reanimated"
 import { AssistantMark } from "../components/assistant-ui"
 import {
@@ -136,11 +136,17 @@ export function HomeAskLine({ financingOutstanding }: { financingOutstanding: nu
         <Text
           className="min-w-0 flex-1 font-semibold text-foreground"
           numberOfLines={largeText ? undefined : 1}
+          testID="home-ask-line-text"
           variant="body"
         >
           {/* Never an empty text node between questions (it lost its line height). */}
           {shown || "\u200B"}
-          {still ? null : <Text className="text-primary">|</Text>}
+          {/*
+            The cursor is a bare span that only sets its colour. The UI Text
+            re-applies `text-base` (its own size and line height), and that
+            nested span measured the one-line row ~350dp tall on Android.
+          */}
+          {still ? null : <RNText className="text-primary">|</RNText>}
         </Text>
       </Pressable>
       {question ? (

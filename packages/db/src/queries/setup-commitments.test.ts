@@ -26,6 +26,7 @@ function matches(plan: Plan, where: Record<string, any> = {}) {
     const actual = (plan as Record<string, any>)[key]
 
     if (value && typeof value === "object" && !(value instanceof Date)) {
+      if ("in" in value && !value.in.includes(actual)) return false
       if ("lt" in value && !(actual < value.lt)) return false
       if ("not" in value && actual === value.not) return false
       continue
@@ -102,6 +103,26 @@ function createCommitmentStore(input: {
     },
   }
   const client: any = {
+    $queryRaw: async (
+      _sql: TemplateStringsArray,
+      rows: string,
+      tenant: string
+    ) => {
+      const batch: { id: string; memberId: string; startsAt: string }[] =
+        JSON.parse(rows)
+      return batch.flatMap((plan) => {
+        const previous = plans
+          .filter(
+            (candidate) =>
+              candidate.id !== plan.id &&
+              candidate.tenantId === tenant &&
+              candidate.memberId === plan.memberId &&
+              candidate.endsAt?.toISOString() === plan.startsAt
+          )
+          .sort((a, b) => +b.startsAt - +a.startsAt)[0]
+        return previous ? [{ id: previous.id }] : []
+      })
+    },
     auditLog: {
       create: async (args: { data: Record<string, unknown> }) => {
         audits.push(args)
@@ -299,10 +320,7 @@ describe("monthly commitments entered during setup (triage 1.8)", () => {
     const goLiveAt = new Date("2026-11-16T10:30:00.000Z")
 
     expect(
-      await anchorSetupCommitmentsToGoLive(
-        { goLiveAt, tenantId },
-        store.client
-      )
+      await anchorSetupCommitmentsToGoLive({ goLiveAt, tenantId }, store.client)
     ).toEqual({ movedPlanCount: 1 })
 
     const goLiveMonth = "2026-11-01T00:00:00.000Z"
@@ -311,11 +329,58 @@ describe("monthly commitments entered during setup (triage 1.8)", () => {
 
     // Running it again changes nothing.
     expect(
+      await anchorSetupCommitmentsToGoLive({ goLiveAt, tenantId }, store.client)
+    ).toEqual({ movedPlanCount: 0 })
+  })
+
+  test("moves overlapping histories in order and leaves other cooperatives alone", async () => {
+    const entered = new Date("2026-01-01Z")
+    const goLive = new Date("2026-02-01Z")
+    const setup: Plan = {
+      amount: 100,
+      endsAt: null,
+      id: "setup-1",
+      isActive: true,
+      memberId,
+      name: "Commitment",
+      startsAt: entered,
+      startsAtGoLive: true,
+      tenantId,
+    }
+    const prior = {
+      ...setup,
+      id: "old-1",
+      endsAt: entered,
+      startsAt: new Date("2025-10-01Z"),
+      startsAtGoLive: false,
+    }
+    const store = createCommitmentStore({
+      status: "historical_setup_in_progress",
+      plans: [
+        prior,
+        { ...prior, id: "old-2", startsAt: new Date("2025-11-01Z") },
+        setup,
+        { ...setup, id: "setup-2" },
+        { ...prior, id: "unrelated", tenantId: "other" },
+      ],
+    })
+    expect(
       await anchorSetupCommitmentsToGoLive(
-        { goLiveAt, tenantId },
+        { tenantId, goLiveAt: goLive },
         store.client
       )
-    ).toEqual({ movedPlanCount: 0 })
+    ).toEqual({ movedPlanCount: 2 })
+    expect(store.plans.map((p) => p.endsAt)).toEqual([
+      goLive,
+      goLive,
+      null,
+      null,
+      entered,
+    ])
+    expect(store.plans.slice(2, 4).map((p) => p.startsAt)).toEqual([
+      goLive,
+      goLive,
+    ])
   })
 
   test("a setup commitment counts towards the go-live month's lending capacity only", async () => {

@@ -8,35 +8,31 @@ import {
 type Call = { model: string; method: string; args: any }
 
 function fakeDb(data: {
-  counts?: number[]
+  summary?: {
+    businesses: bigint
+    activeBusinesses: bigint
+    newBusinesses: bigint
+    day: string | null
+    accounts: bigint | null
+  }[]
   tenants?: any[]
   users?: any[]
-  periodUsers?: { createdAt: Date }[]
   memberships?: { tenantId: string; userId: string }[]
+  peopleCounts?: { tenantId: string; users: bigint }[]
 }) {
   const calls: Call[] = []
-  const counts = [...(data.counts ?? [])]
-  let userFindMany = 0
   const db = {
+    $queryRaw: async () => data.summary ?? data.peopleCounts ?? [],
     tenant: {
-      count: async (args: any) => {
-        calls.push({ model: "tenant", method: "count", args })
-        return counts.shift() ?? 0
-      },
       findMany: async (args: any) => {
         calls.push({ model: "tenant", method: "findMany", args })
         return data.tenants ?? []
       },
     },
     user: {
-      count: async (args: any) => {
-        calls.push({ model: "user", method: "count", args })
-        return counts.shift() ?? 0
-      },
       findMany: async (args: any) => {
         calls.push({ model: "user", method: "findMany", args })
-        userFindMany++
-        return args.select.fullName ? (data.users ?? []) : (data.periodUsers ?? [])
+        return data.users ?? []
       },
     },
     membership: {
@@ -46,16 +42,16 @@ function fakeDb(data: {
       },
     },
   }
-  return { db: db as any, calls, userFindMany: () => userFindMany }
+  return { db: db as any, calls }
 }
 
 describe("oversight summary", () => {
   it("reports halaalvest totals with no orders and a UTC daily user series", async () => {
-    const { db, calls } = fakeDb({
-      counts: [4, 3, 20, 2, 1],
-      periodUsers: [
-        { createdAt: new Date("2026-11-18T09:00:00Z") },
-        { createdAt: new Date("2026-11-18T23:59:00Z") },
+    const totals = { businesses: 4n, activeBusinesses: 3n, newBusinesses: 1n }
+    const { db } = fakeDb({
+      summary: [
+        { ...totals, day: null, accounts: 18n },
+        { ...totals, day: "2026-11-18", accounts: 2n },
       ],
     })
     const result = await oversightSummary(
@@ -79,21 +75,23 @@ describe("oversight summary", () => {
       orders: 0,
       users: 2,
     })
-    const tenantWhere = calls.find((c) => c.model === "tenant")?.args.where
-    expect(tenantWhere).toMatchObject({
-      dataClassification: "live",
-      qaPurgeStartedAt: null,
-      status: { not: "archived" },
-    })
   })
 
   it("refuses a series beyond the supported volume", async () => {
     const { db } = fakeDb({
-      periodUsers: Array.from({ length: 10_001 }, () => ({
-        createdAt: new Date(),
-      })),
+      summary: [
+        {
+          businesses: 1n,
+          activeBusinesses: 1n,
+          newBusinesses: 0n,
+          day: "2026-11-18",
+          accounts: 10_001n,
+        },
+      ],
     })
-    await expect(oversightSummary(db, 90)).rejects.toThrow("volume")
+    await expect(
+      oversightSummary(db, 90, new Date("2026-11-18T12:00:00Z"))
+    ).rejects.toThrow("volume")
   })
 })
 
@@ -110,10 +108,7 @@ describe("oversight directories", () => {
     }))
     const { db } = fakeDb({
       tenants,
-      memberships: [
-        { tenantId: "t0", userId: "u1" },
-        { tenantId: "t0", userId: "u2" },
-      ],
+      peopleCounts: [{ tenantId: "t0", users: 2n }],
     })
     const result = await oversightBusinesses(db, "", undefined)
     expect(result.items).toHaveLength(50)

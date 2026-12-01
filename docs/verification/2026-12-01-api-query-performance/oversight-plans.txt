@@ -1,0 +1,956 @@
+PostgreSQL 16.13. EXPLAIN (ANALYZE, BUFFERS) on the disposable project database.
+All identifiers and query parameters appearing below come from generated fixtures.
+
+===== before / summary / 7 days =====
+
+SELECT COUNT(*) AS "_count$_all" FROM (SELECT "public"."tenants"."id" FROM "public"."tenants" WHERE ("public"."tenants"."data_classification" = CAST($1::text AS "public"."QaDataClassification") AND "public"."tenants"."qa_purge_started_at" IS NULL AND "public"."tenants"."status" = CAST($2::text AS "public"."TenantStatus")) OFFSET $3) AS "sub"
+Aggregate  (cost=5.88..5.88 rows=1 width=8) (actual time=0.039..0.039 rows=1 loops=1)
+  Buffers: shared hit=2
+  ->  Seq Scan on tenants  (cost=0.00..5.00 rows=70 width=16) (actual time=0.007..0.034 rows=69 loops=1)
+        Filter: ((qa_purge_started_at IS NULL) AND (data_classification = ('live'::cstring)::"QaDataClassification") AND (status = ('active'::cstring)::"TenantStatus"))
+        Rows Removed by Filter: 51
+        Buffers: shared hit=2
+Planning:
+  Buffers: shared hit=119
+Planning Time: 0.418 ms
+Execution Time: 0.056 ms
+
+SELECT COUNT(*) AS "_count$_all" FROM (SELECT "public"."tenants"."id" FROM "public"."tenants" WHERE ("public"."tenants"."data_classification" = CAST($1::text AS "public"."QaDataClassification") AND "public"."tenants"."qa_purge_started_at" IS NULL AND "public"."tenants"."status" <> CAST($2::text AS "public"."TenantStatus") AND "public"."tenants"."created_at" >= $3 AND "public"."tenants"."created_at" <= $4) OFFSET $5) AS "sub"
+Aggregate  (cost=5.61..5.62 rows=1 width=8) (actual time=0.021..0.021 rows=1 loops=1)
+  Buffers: shared hit=2
+  ->  Seq Scan on tenants  (cost=0.00..5.60 rows=1 width=16) (actual time=0.019..0.020 rows=0 loops=1)
+        Filter: ((qa_purge_started_at IS NULL) AND (created_at >= '2026-11-25 00:00:00+00'::timestamp with time zone) AND (created_at <= '2026-12-01 12:00:00+00'::timestamp with time zone) AND (status <> ('archived'::cstring)::"TenantStatus") AND (data_classification = ('live'::cstring)::"QaDataClassification"))
+        Rows Removed by Filter: 120
+        Buffers: shared hit=2
+Planning:
+  Buffers: shared hit=6
+Planning Time: 0.093 ms
+Execution Time: 0.089 ms
+
+SELECT COUNT(*) AS "_count$_all" FROM (SELECT "public"."tenants"."id" FROM "public"."tenants" WHERE ("public"."tenants"."data_classification" = CAST($1::text AS "public"."QaDataClassification") AND "public"."tenants"."qa_purge_started_at" IS NULL AND "public"."tenants"."status" <> CAST($2::text AS "public"."TenantStatus")) OFFSET $3) AS "sub"
+Aggregate  (cost=6.25..6.26 rows=1 width=8) (actual time=0.036..0.036 rows=1 loops=1)
+  Buffers: shared hit=2
+  ->  Seq Scan on tenants  (cost=0.00..5.00 rows=100 width=16) (actual time=0.004..0.030 rows=99 loops=1)
+        Filter: ((qa_purge_started_at IS NULL) AND (status <> ('archived'::cstring)::"TenantStatus") AND (data_classification = ('live'::cstring)::"QaDataClassification"))
+        Rows Removed by Filter: 21
+        Buffers: shared hit=2
+Planning Time: 0.032 ms
+Execution Time: 0.042 ms
+
+SELECT COUNT(*) AS "_count$_all" FROM (SELECT "public"."users"."id" FROM "public"."users" WHERE ("public"."users"."deleted_at" IS NULL AND (NOT EXISTS(SELECT "t0"."user_id" FROM "public"."memberships" AS "t0" WHERE (1=1 AND ("public"."users"."id") = ("t0"."user_id") AND "t0"."user_id" IS NOT NULL)) OR EXISTS(SELECT "t1"."user_id" FROM "public"."memberships" AS "t1" LEFT JOIN "public"."tenants" AS "j2" ON ("j2"."id") = ("t1"."tenant_id") WHERE ("j2"."data_classification" = CAST($1::text AS "public"."QaDataClassification") AND "j2"."qa_purge_started_at" IS NULL AND "j2"."status" <> CAST($2::text AS "public"."TenantStatus") AND ("j2"."id" IS NOT NULL) AND ("public"."users"."id") = ("t1"."user_id") AND "t1"."user_id" IS NOT NULL)))) OFFSET $3) AS "sub"
+Aggregate  (cost=827982.36..827982.37 rows=1 width=8) (actual time=332.175..332.179 rows=1 loops=1)
+  Buffers: shared hit=2055
+  ->  Index Scan using users_deleted_at_idx on users  (cost=0.29..827552.62 rows=34379 width=16) (actual time=318.047..330.664 rows=38055 loops=1)
+        Index Cond: (deleted_at IS NULL)
+        Filter: ((NOT (hashed SubPlan 2)) OR (hashed SubPlan 4))
+        Rows Removed by Filter: 7859
+        Buffers: shared hit=2055
+        SubPlan 2
+          ->  Seq Scan on memberships t0  (cost=0.00..1155.89 rows=51689 width=16) (actual time=6.902..10.945 rows=51689 loops=1)
+                Filter: (user_id IS NOT NULL)
+                Buffers: shared hit=639
+        SubPlan 4
+          ->  Hash Join  (cost=6.25..1302.62 rows=43074 width=16) (actual time=6.696..15.481 rows=43082 loops=1)
+                Hash Cond: (t1.tenant_id = j2.id)
+                Buffers: shared hit=641
+                ->  Seq Scan on memberships t1  (cost=0.00..1155.89 rows=51689 width=32) (actual time=6.614..9.752 rows=51689 loops=1)
+                      Filter: (user_id IS NOT NULL)
+                      Buffers: shared hit=639
+                ->  Hash  (cost=5.00..5.00 rows=100 width=16) (actual time=0.055..0.057 rows=99 loops=1)
+                      Buckets: 1024  Batches: 1  Memory Usage: 13kB
+                      Buffers: shared hit=2
+                      ->  Seq Scan on tenants j2  (cost=0.00..5.00 rows=100 width=16) (actual time=0.015..0.040 rows=99 loops=1)
+                            Filter: ((qa_purge_started_at IS NULL) AND (id IS NOT NULL) AND (status <> ('archived'::cstring)::"TenantStatus") AND (data_classification = ('live'::cstring)::"QaDataClassification"))
+                            Rows Removed by Filter: 21
+                            Buffers: shared hit=2
+Planning:
+  Buffers: shared hit=377
+Planning Time: 1.409 ms
+JIT:
+  Functions: 43
+  Options: Inlining true, Optimization true, Expressions true, Deforming true
+  Timing: Generation 1.093 ms, Inlining 125.328 ms, Optimization 97.103 ms, Emission 68.864 ms, Total 292.388 ms
+Execution Time: 351.354 ms
+
+SELECT COUNT(*) AS "_count$_all" FROM (SELECT "public"."users"."id" FROM "public"."users" WHERE ("public"."users"."deleted_at" IS NULL AND (NOT EXISTS(SELECT "t0"."user_id" FROM "public"."memberships" AS "t0" WHERE (1=1 AND ("public"."users"."id") = ("t0"."user_id") AND "t0"."user_id" IS NOT NULL)) OR EXISTS(SELECT "t1"."user_id" FROM "public"."memberships" AS "t1" LEFT JOIN "public"."tenants" AS "j2" ON ("j2"."id") = ("t1"."tenant_id") WHERE ("j2"."data_classification" = CAST($1::text AS "public"."QaDataClassification") AND "j2"."qa_purge_started_at" IS NULL AND "j2"."status" <> CAST($2::text AS "public"."TenantStatus") AND ("j2"."id" IS NOT NULL) AND ("public"."users"."id") = ("t1"."user_id") AND "t1"."user_id" IS NOT NULL))) AND "public"."users"."created_at" >= $3 AND "public"."users"."created_at" <= $4) OFFSET $5) AS "sub"
+Aggregate  (cost=827808.77..827808.78 rows=1 width=8) (actual time=180.312..180.314 rows=1 loops=1)
+  Buffers: shared hit=2055
+  ->  Index Scan using users_deleted_at_idx on users  (cost=0.29..827781.81 rows=2157 width=16) (actual time=176.594..180.192 rows=2679 loops=1)
+        Index Cond: (deleted_at IS NULL)
+        Filter: ((created_at >= '2026-11-25 00:00:00+00'::timestamp with time zone) AND (created_at <= '2026-12-01 12:00:00+00'::timestamp with time zone) AND ((NOT (hashed SubPlan 2)) OR (hashed SubPlan 4)))
+        Rows Removed by Filter: 43235
+        Buffers: shared hit=2055
+        SubPlan 2
+          ->  Seq Scan on memberships t0  (cost=0.00..1155.89 rows=51689 width=16) (actual time=6.273..9.775 rows=51689 loops=1)
+                Filter: (user_id IS NOT NULL)
+                Buffers: shared hit=639
+        SubPlan 4
+          ->  Hash Join  (cost=6.25..1302.62 rows=43074 width=16) (actual time=5.850..14.097 rows=43082 loops=1)
+                Hash Cond: (t1.tenant_id = j2.id)
+                Buffers: shared hit=641
+                ->  Seq Scan on memberships t1  (cost=0.00..1155.89 rows=51689 width=32) (actual time=5.783..8.703 rows=51689 loops=1)
+                      Filter: (user_id IS NOT NULL)
+                      Buffers: shared hit=639
+                ->  Hash  (cost=5.00..5.00 rows=100 width=16) (actual time=0.055..0.055 rows=99 loops=1)
+                      Buckets: 1024  Batches: 1  Memory Usage: 13kB
+                      Buffers: shared hit=2
+                      ->  Seq Scan on tenants j2  (cost=0.00..5.00 rows=100 width=16) (actual time=0.014..0.039 rows=99 loops=1)
+                            Filter: ((qa_purge_started_at IS NULL) AND (id IS NOT NULL) AND (status <> ('archived'::cstring)::"TenantStatus") AND (data_classification = ('live'::cstring)::"QaDataClassification"))
+                            Rows Removed by Filter: 21
+                            Buffers: shared hit=2
+Planning:
+  Buffers: shared hit=38
+Planning Time: 0.391 ms
+JIT:
+  Functions: 43
+  Options: Inlining true, Optimization true, Expressions true, Deforming true
+  Timing: Generation 1.030 ms, Inlining 8.551 ms, Optimization 75.524 ms, Emission 68.465 ms, Total 153.570 ms
+Execution Time: 181.399 ms
+
+SELECT "public"."users"."id", "public"."users"."created_at" FROM "public"."users" WHERE ("public"."users"."deleted_at" IS NULL AND (NOT EXISTS(SELECT "t0"."user_id" FROM "public"."memberships" AS "t0" WHERE (1=1 AND ("public"."users"."id") = ("t0"."user_id") AND "t0"."user_id" IS NOT NULL)) OR EXISTS(SELECT "t1"."user_id" FROM "public"."memberships" AS "t1" LEFT JOIN "public"."tenants" AS "j2" ON ("j2"."id") = ("t1"."tenant_id") WHERE ("j2"."data_classification" = CAST($1::text AS "public"."QaDataClassification") AND "j2"."qa_purge_started_at" IS NULL AND "j2"."status" <> CAST($2::text AS "public"."TenantStatus") AND ("j2"."id" IS NOT NULL) AND ("public"."users"."id") = ("t1"."user_id") AND "t1"."user_id" IS NOT NULL))) AND "public"."users"."created_at" >= $3 AND "public"."users"."created_at" <= $4) ORDER BY "public"."users"."id" ASC LIMIT $5 OFFSET $6
+Limit  (cost=827901.25..827906.64 rows=2157 width=24) (actual time=185.823..186.054 rows=2679 loops=1)
+  Buffers: shared hit=2058
+  ->  Sort  (cost=827901.25..827906.64 rows=2157 width=24) (actual time=52.885..52.979 rows=2679 loops=1)
+        Sort Key: users.id
+        Sort Method: quicksort  Memory: 285kB
+        Buffers: shared hit=2058
+        ->  Index Scan using users_deleted_at_idx on users  (cost=0.29..827781.81 rows=2157 width=24) (actual time=48.690..52.285 rows=2679 loops=1)
+              Index Cond: (deleted_at IS NULL)
+              Filter: ((created_at >= '2026-11-25 00:00:00+00'::timestamp with time zone) AND (created_at <= '2026-12-01 12:00:00+00'::timestamp with time zone) AND ((NOT (hashed SubPlan 2)) OR (hashed SubPlan 4)))
+              Rows Removed by Filter: 43235
+              Buffers: shared hit=2055
+              SubPlan 2
+                ->  Seq Scan on memberships t0  (cost=0.00..1155.89 rows=51689 width=16) (actual time=6.456..10.055 rows=51689 loops=1)
+                      Filter: (user_id IS NOT NULL)
+                      Buffers: shared hit=639
+              SubPlan 4
+                ->  Hash Join  (cost=6.25..1302.62 rows=43074 width=16) (actual time=6.162..14.885 rows=43082 loops=1)
+                      Hash Cond: (t1.tenant_id = j2.id)
+                      Buffers: shared hit=641
+                      ->  Seq Scan on memberships t1  (cost=0.00..1155.89 rows=51689 width=32) (actual time=6.094..9.322 rows=51689 loops=1)
+                            Filter: (user_id IS NOT NULL)
+                            Buffers: shared hit=639
+                      ->  Hash  (cost=5.00..5.00 rows=100 width=16) (actual time=0.055..0.056 rows=99 loops=1)
+                            Buckets: 1024  Batches: 1  Memory Usage: 13kB
+                            Buffers: shared hit=2
+                            ->  Seq Scan on tenants j2  (cost=0.00..5.00 rows=100 width=16) (actual time=0.016..0.040 rows=99 loops=1)
+                                  Filter: ((qa_purge_started_at IS NULL) AND (id IS NOT NULL) AND (status <> ('archived'::cstring)::"TenantStatus") AND (data_classification = ('live'::cstring)::"QaDataClassification"))
+                                  Rows Removed by Filter: 21
+                                  Buffers: shared hit=2
+Planning:
+  Buffers: shared hit=36
+Planning Time: 0.328 ms
+JIT:
+  Functions: 44
+  Options: Inlining true, Optimization true, Expressions true, Deforming true
+  Timing: Generation 1.057 ms, Inlining 8.400 ms, Optimization 76.898 ms, Emission 70.158 ms, Total 156.513 ms
+Execution Time: 187.341 ms
+
+===== after / summary / 7 days =====
+
+WITH live_tenants AS (
+      SELECT id, status, created_at FROM tenants
+      WHERE data_classification = 'live' AND qa_purge_started_at IS NULL
+        AND status <> 'archived'
+    ), tenant_counts AS (
+      SELECT count(*) AS businesses,
+             count(*) FILTER (WHERE status = 'active') AS "activeBusinesses",
+             count(*) FILTER (WHERE created_at BETWEEN $1::timestamptz
+                                                 AND $2::timestamptz) AS "newBusinesses"
+      FROM live_tenants
+    ), membership_scope AS (
+      SELECT m.user_id, bool_or(t.id IS NOT NULL) AS has_live_tenant
+      FROM memberships m LEFT JOIN live_tenants t ON t.id = m.tenant_id
+      GROUP BY m.user_id
+    ), account_counts AS (
+      SELECT CASE WHEN u.created_at BETWEEN $3::timestamptz AND $4::timestamptz
+                  THEN to_char(u.created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD') END AS day,
+             count(*) AS accounts
+      FROM users u LEFT JOIN membership_scope m ON m.user_id = u.id
+      WHERE u.deleted_at IS NULL AND (m.user_id IS NULL OR m.has_live_tenant)
+      GROUP BY 1
+    )
+    SELECT t.*, a.day, a.accounts
+    FROM tenant_counts t LEFT JOIN account_counts a ON true
+
+Nested Loop Left Join  (cost=4758.97..4762.58 rows=120 width=64) (actual time=57.740..57.756 rows=8 loops=1)
+  Buffers: shared hit=1379
+  CTE live_tenants
+    ->  Seq Scan on tenants  (cost=0.00..3.80 rows=100 width=28) (actual time=0.014..0.033 rows=99 loops=1)
+          Filter: ((qa_purge_started_at IS NULL) AND (status <> 'archived'::"TenantStatus") AND (data_classification = 'live'::"QaDataClassification"))
+          Rows Removed by Filter: 21
+          Buffers: shared hit=2
+  ->  Aggregate  (cost=3.50..3.51 rows=1 width=24) (actual time=0.065..0.065 rows=1 loops=1)
+        Buffers: shared hit=2
+        ->  CTE Scan on live_tenants  (cost=0.00..2.00 rows=100 width=12) (actual time=0.017..0.052 rows=99 loops=1)
+              Buffers: shared hit=2
+  ->  HashAggregate  (cost=4751.67..4754.07 rows=120 width=40) (actual time=57.673..57.687 rows=8 loops=1)
+        Group Key: CASE WHEN ((u.created_at >= '2026-11-25 00:00:00+00'::timestamp with time zone) AND (u.created_at <= '2026-12-01 12:00:00+00'::timestamp with time zone)) THEN to_char((u.created_at AT TIME ZONE 'UTC'::text), 'YYYY-MM-DD'::text) ELSE NULL::text END
+        Batches: 1  Memory Usage: 40kB
+        Buffers: shared hit=1377
+        ->  Hash Left Join  (cost=3067.82..4636.50 rows=23034 width=32) (actual time=30.846..54.186 rows=38055 loops=1)
+              Hash Cond: (u.id = m.user_id)
+              Filter: ((m.user_id IS NULL) OR (bool_or((t.id IS NOT NULL))))
+              Rows Removed by Filter: 7859
+              Buffers: shared hit=1377
+              ->  Seq Scan on users u  (cost=0.00..1218.00 rows=45838 width=24) (actual time=0.005..5.765 rows=45914 loops=1)
+                    Filter: (deleted_at IS NULL)
+                    Rows Removed by Filter: 2086
+                    Buffers: shared hit=738
+              ->  Hash  (cost=2498.01..2498.01 rows=45585 width=17) (actual time=30.625..30.636 rows=47000 loops=1)
+                    Buckets: 65536  Batches: 1  Memory Usage: 2762kB
+                    Buffers: shared hit=639
+                    ->  HashAggregate  (cost=2042.16..2498.01 rows=45585 width=17) (actual time=20.720..24.862 rows=47000 loops=1)
+                          Group Key: m.user_id
+                          Batches: 1  Memory Usage: 4625kB
+                          Buffers: shared hit=639
+                          ->  Hash Left Join  (cost=3.25..1783.71 rows=51689 width=32) (actual time=0.045..10.198 rows=51689 loops=1)
+                                Hash Cond: (m.tenant_id = t.id)
+                                Buffers: shared hit=639
+                                ->  Seq Scan on memberships m  (cost=0.00..1155.89 rows=51689 width=32) (actual time=0.010..3.101 rows=51689 loops=1)
+                                      Buffers: shared hit=639
+                                ->  Hash  (cost=2.00..2.00 rows=100 width=16) (actual time=0.026..0.027 rows=99 loops=1)
+                                      Buckets: 1024  Batches: 1  Memory Usage: 13kB
+                                      ->  CTE Scan on live_tenants t  (cost=0.00..2.00 rows=100 width=16) (actual time=0.001..0.007 rows=99 loops=1)
+Planning:
+  Buffers: shared hit=379
+Planning Time: 1.770 ms
+Execution Time: 59.132 ms
+
+===== before / summary / 30 days =====
+
+SELECT COUNT(*) AS "_count$_all" FROM (SELECT "public"."tenants"."id" FROM "public"."tenants" WHERE ("public"."tenants"."data_classification" = CAST($1::text AS "public"."QaDataClassification") AND "public"."tenants"."qa_purge_started_at" IS NULL AND "public"."tenants"."status" <> CAST($2::text AS "public"."TenantStatus")) OFFSET $3) AS "sub"
+Aggregate  (cost=6.25..6.26 rows=1 width=8) (actual time=0.042..0.042 rows=1 loops=1)
+  Buffers: shared hit=2
+  ->  Seq Scan on tenants  (cost=0.00..5.00 rows=100 width=16) (actual time=0.008..0.035 rows=99 loops=1)
+        Filter: ((qa_purge_started_at IS NULL) AND (status <> ('archived'::cstring)::"TenantStatus") AND (data_classification = ('live'::cstring)::"QaDataClassification"))
+        Rows Removed by Filter: 21
+        Buffers: shared hit=2
+Planning Time: 0.071 ms
+Execution Time: 0.052 ms
+
+SELECT COUNT(*) AS "_count$_all" FROM (SELECT "public"."tenants"."id" FROM "public"."tenants" WHERE ("public"."tenants"."data_classification" = CAST($1::text AS "public"."QaDataClassification") AND "public"."tenants"."qa_purge_started_at" IS NULL AND "public"."tenants"."status" <> CAST($2::text AS "public"."TenantStatus") AND "public"."tenants"."created_at" >= $3 AND "public"."tenants"."created_at" <= $4) OFFSET $5) AS "sub"
+Aggregate  (cost=5.61..5.62 rows=1 width=8) (actual time=0.020..0.020 rows=1 loops=1)
+  Buffers: shared hit=2
+  ->  Seq Scan on tenants  (cost=0.00..5.60 rows=1 width=16) (actual time=0.019..0.019 rows=0 loops=1)
+        Filter: ((qa_purge_started_at IS NULL) AND (created_at >= '2026-11-02 00:00:00+00'::timestamp with time zone) AND (created_at <= '2026-12-01 12:00:00+00'::timestamp with time zone) AND (status <> ('archived'::cstring)::"TenantStatus") AND (data_classification = ('live'::cstring)::"QaDataClassification"))
+        Rows Removed by Filter: 120
+        Buffers: shared hit=2
+Planning Time: 0.056 ms
+Execution Time: 0.028 ms
+
+SELECT COUNT(*) AS "_count$_all" FROM (SELECT "public"."tenants"."id" FROM "public"."tenants" WHERE ("public"."tenants"."data_classification" = CAST($1::text AS "public"."QaDataClassification") AND "public"."tenants"."qa_purge_started_at" IS NULL AND "public"."tenants"."status" = CAST($2::text AS "public"."TenantStatus")) OFFSET $3) AS "sub"
+Aggregate  (cost=5.88..5.88 rows=1 width=8) (actual time=0.034..0.035 rows=1 loops=1)
+  Buffers: shared hit=2
+  ->  Seq Scan on tenants  (cost=0.00..5.00 rows=70 width=16) (actual time=0.005..0.029 rows=69 loops=1)
+        Filter: ((qa_purge_started_at IS NULL) AND (data_classification = ('live'::cstring)::"QaDataClassification") AND (status = ('active'::cstring)::"TenantStatus"))
+        Rows Removed by Filter: 51
+        Buffers: shared hit=2
+Planning Time: 0.041 ms
+Execution Time: 0.041 ms
+
+SELECT COUNT(*) AS "_count$_all" FROM (SELECT "public"."users"."id" FROM "public"."users" WHERE ("public"."users"."deleted_at" IS NULL AND (NOT EXISTS(SELECT "t0"."user_id" FROM "public"."memberships" AS "t0" WHERE (1=1 AND ("public"."users"."id") = ("t0"."user_id") AND "t0"."user_id" IS NOT NULL)) OR EXISTS(SELECT "t1"."user_id" FROM "public"."memberships" AS "t1" LEFT JOIN "public"."tenants" AS "j2" ON ("j2"."id") = ("t1"."tenant_id") WHERE ("j2"."data_classification" = CAST($1::text AS "public"."QaDataClassification") AND "j2"."qa_purge_started_at" IS NULL AND "j2"."status" <> CAST($2::text AS "public"."TenantStatus") AND ("j2"."id" IS NOT NULL) AND ("public"."users"."id") = ("t1"."user_id") AND "t1"."user_id" IS NOT NULL)))) OFFSET $3) AS "sub"
+Aggregate  (cost=827982.36..827982.37 rows=1 width=8) (actual time=180.442..180.446 rows=1 loops=1)
+  Buffers: shared hit=2055
+  ->  Index Scan using users_deleted_at_idx on users  (cost=0.29..827552.62 rows=34379 width=16) (actual time=165.294..178.830 rows=38055 loops=1)
+        Index Cond: (deleted_at IS NULL)
+        Filter: ((NOT (hashed SubPlan 2)) OR (hashed SubPlan 4))
+        Rows Removed by Filter: 7859
+        Buffers: shared hit=2055
+        SubPlan 2
+          ->  Seq Scan on memberships t0  (cost=0.00..1155.89 rows=51689 width=16) (actual time=6.519..10.203 rows=51689 loops=1)
+                Filter: (user_id IS NOT NULL)
+                Buffers: shared hit=639
+        SubPlan 4
+          ->  Hash Join  (cost=6.25..1302.62 rows=43074 width=16) (actual time=6.136..14.518 rows=43082 loops=1)
+                Hash Cond: (t1.tenant_id = j2.id)
+                Buffers: shared hit=641
+                ->  Seq Scan on memberships t1  (cost=0.00..1155.89 rows=51689 width=32) (actual time=6.066..9.131 rows=51689 loops=1)
+                      Filter: (user_id IS NOT NULL)
+                      Buffers: shared hit=639
+                ->  Hash  (cost=5.00..5.00 rows=100 width=16) (actual time=0.058..0.059 rows=99 loops=1)
+                      Buckets: 1024  Batches: 1  Memory Usage: 13kB
+                      Buffers: shared hit=2
+                      ->  Seq Scan on tenants j2  (cost=0.00..5.00 rows=100 width=16) (actual time=0.018..0.043 rows=99 loops=1)
+                            Filter: ((qa_purge_started_at IS NULL) AND (id IS NOT NULL) AND (status <> ('archived'::cstring)::"TenantStatus") AND (data_classification = ('live'::cstring)::"QaDataClassification"))
+                            Rows Removed by Filter: 21
+                            Buffers: shared hit=2
+Planning:
+  Buffers: shared hit=24
+Planning Time: 0.287 ms
+JIT:
+  Functions: 43
+  Options: Inlining true, Optimization true, Expressions true, Deforming true
+  Timing: Generation 1.088 ms, Inlining 8.188 ms, Optimization 67.936 ms, Emission 63.473 ms, Total 140.685 ms
+Execution Time: 181.703 ms
+
+SELECT COUNT(*) AS "_count$_all" FROM (SELECT "public"."users"."id" FROM "public"."users" WHERE ("public"."users"."deleted_at" IS NULL AND (NOT EXISTS(SELECT "t0"."user_id" FROM "public"."memberships" AS "t0" WHERE (1=1 AND ("public"."users"."id") = ("t0"."user_id") AND "t0"."user_id" IS NOT NULL)) OR EXISTS(SELECT "t1"."user_id" FROM "public"."memberships" AS "t1" LEFT JOIN "public"."tenants" AS "j2" ON ("j2"."id") = ("t1"."tenant_id") WHERE ("j2"."data_classification" = CAST($1::text AS "public"."QaDataClassification") AND "j2"."qa_purge_started_at" IS NULL AND "j2"."status" <> CAST($2::text AS "public"."TenantStatus") AND ("j2"."id" IS NOT NULL) AND ("public"."users"."id") = ("t1"."user_id") AND "t1"."user_id" IS NOT NULL))) AND "public"."users"."created_at" >= $3 AND "public"."users"."created_at" <= $4) OFFSET $5) AS "sub"
+Aggregate  (cost=827891.81..827891.82 rows=1 width=8) (actual time=188.318..188.322 rows=1 loops=1)
+  Buffers: shared hit=2055
+  ->  Index Scan using users_deleted_at_idx on users  (cost=0.29..827781.81 rows=8800 width=16) (actual time=181.702..187.905 rows=9977 loops=1)
+        Index Cond: (deleted_at IS NULL)
+        Filter: ((created_at >= '2026-11-02 00:00:00+00'::timestamp with time zone) AND (created_at <= '2026-12-01 12:00:00+00'::timestamp with time zone) AND ((NOT (hashed SubPlan 2)) OR (hashed SubPlan 4)))
+        Rows Removed by Filter: 35937
+        Buffers: shared hit=2055
+        SubPlan 2
+          ->  Seq Scan on memberships t0  (cost=0.00..1155.89 rows=51689 width=16) (actual time=6.258..10.008 rows=51689 loops=1)
+                Filter: (user_id IS NOT NULL)
+                Buffers: shared hit=639
+        SubPlan 4
+          ->  Hash Join  (cost=6.25..1302.62 rows=43074 width=16) (actual time=6.412..14.791 rows=43082 loops=1)
+                Hash Cond: (t1.tenant_id = j2.id)
+                Buffers: shared hit=641
+                ->  Seq Scan on memberships t1  (cost=0.00..1155.89 rows=51689 width=32) (actual time=6.346..9.525 rows=51689 loops=1)
+                      Filter: (user_id IS NOT NULL)
+                      Buffers: shared hit=639
+                ->  Hash  (cost=5.00..5.00 rows=100 width=16) (actual time=0.054..0.055 rows=99 loops=1)
+                      Buckets: 1024  Batches: 1  Memory Usage: 13kB
+                      Buffers: shared hit=2
+                      ->  Seq Scan on tenants j2  (cost=0.00..5.00 rows=100 width=16) (actual time=0.015..0.040 rows=99 loops=1)
+                            Filter: ((qa_purge_started_at IS NULL) AND (id IS NOT NULL) AND (status <> ('archived'::cstring)::"TenantStatus") AND (data_classification = ('live'::cstring)::"QaDataClassification"))
+                            Rows Removed by Filter: 21
+                            Buffers: shared hit=2
+Planning:
+  Buffers: shared hit=24
+Planning Time: 0.308 ms
+JIT:
+  Functions: 43
+  Options: Inlining true, Optimization true, Expressions true, Deforming true
+  Timing: Generation 1.030 ms, Inlining 8.627 ms, Optimization 77.296 ms, Emission 69.924 ms, Total 156.878 ms
+Execution Time: 189.520 ms
+
+SELECT "public"."users"."id", "public"."users"."created_at" FROM "public"."users" WHERE ("public"."users"."deleted_at" IS NULL AND (NOT EXISTS(SELECT "t0"."user_id" FROM "public"."memberships" AS "t0" WHERE (1=1 AND ("public"."users"."id") = ("t0"."user_id") AND "t0"."user_id" IS NOT NULL)) OR EXISTS(SELECT "t1"."user_id" FROM "public"."memberships" AS "t1" LEFT JOIN "public"."tenants" AS "j2" ON ("j2"."id") = ("t1"."tenant_id") WHERE ("j2"."data_classification" = CAST($1::text AS "public"."QaDataClassification") AND "j2"."qa_purge_started_at" IS NULL AND "j2"."status" <> CAST($2::text AS "public"."TenantStatus") AND ("j2"."id" IS NOT NULL) AND ("public"."users"."id") = ("t1"."user_id") AND "t1"."user_id" IS NOT NULL))) AND "public"."users"."created_at" >= $3 AND "public"."users"."created_at" <= $4) ORDER BY "public"."users"."id" ASC LIMIT $5 OFFSET $6
+Limit  (cost=828358.35..828380.35 rows=8800 width=24) (actual time=190.716..191.608 rows=9977 loops=1)
+  Buffers: shared hit=2055
+  ->  Sort  (cost=828358.35..828380.35 rows=8800 width=24) (actual time=54.511..54.878 rows=9977 loops=1)
+        Sort Key: users.id
+        Sort Method: quicksort  Memory: 1086kB
+        Buffers: shared hit=2055
+        ->  Index Scan using users_deleted_at_idx on users  (cost=0.29..827781.81 rows=8800 width=24) (actual time=46.358..52.250 rows=9977 loops=1)
+              Index Cond: (deleted_at IS NULL)
+              Filter: ((created_at >= '2026-11-02 00:00:00+00'::timestamp with time zone) AND (created_at <= '2026-12-01 12:00:00+00'::timestamp with time zone) AND ((NOT (hashed SubPlan 2)) OR (hashed SubPlan 4)))
+              Rows Removed by Filter: 35937
+              Buffers: shared hit=2055
+              SubPlan 2
+                ->  Seq Scan on memberships t0  (cost=0.00..1155.89 rows=51689 width=16) (actual time=6.446..10.035 rows=51689 loops=1)
+                      Filter: (user_id IS NOT NULL)
+                      Buffers: shared hit=639
+              SubPlan 4
+                ->  Hash Join  (cost=6.25..1302.62 rows=43074 width=16) (actual time=5.964..14.249 rows=43082 loops=1)
+                      Hash Cond: (t1.tenant_id = j2.id)
+                      Buffers: shared hit=641
+                      ->  Seq Scan on memberships t1  (cost=0.00..1155.89 rows=51689 width=32) (actual time=5.896..8.930 rows=51689 loops=1)
+                            Filter: (user_id IS NOT NULL)
+                            Buffers: shared hit=639
+                      ->  Hash  (cost=5.00..5.00 rows=100 width=16) (actual time=0.055..0.056 rows=99 loops=1)
+                            Buckets: 1024  Batches: 1  Memory Usage: 13kB
+                            Buffers: shared hit=2
+                            ->  Seq Scan on tenants j2  (cost=0.00..5.00 rows=100 width=16) (actual time=0.017..0.041 rows=99 loops=1)
+                                  Filter: ((qa_purge_started_at IS NULL) AND (id IS NOT NULL) AND (status <> ('archived'::cstring)::"TenantStatus") AND (data_classification = ('live'::cstring)::"QaDataClassification"))
+                                  Rows Removed by Filter: 21
+                                  Buffers: shared hit=2
+Planning:
+  Buffers: shared hit=24
+Planning Time: 0.297 ms
+JIT:
+  Functions: 44
+  Options: Inlining true, Optimization true, Expressions true, Deforming true
+  Timing: Generation 1.086 ms, Inlining 8.318 ms, Optimization 79.129 ms, Emission 70.314 ms, Total 158.847 ms
+Execution Time: 193.131 ms
+
+===== after / summary / 30 days =====
+
+WITH live_tenants AS (
+      SELECT id, status, created_at FROM tenants
+      WHERE data_classification = 'live' AND qa_purge_started_at IS NULL
+        AND status <> 'archived'
+    ), tenant_counts AS (
+      SELECT count(*) AS businesses,
+             count(*) FILTER (WHERE status = 'active') AS "activeBusinesses",
+             count(*) FILTER (WHERE created_at BETWEEN $1::timestamptz
+                                                 AND $2::timestamptz) AS "newBusinesses"
+      FROM live_tenants
+    ), membership_scope AS (
+      SELECT m.user_id, bool_or(t.id IS NOT NULL) AS has_live_tenant
+      FROM memberships m LEFT JOIN live_tenants t ON t.id = m.tenant_id
+      GROUP BY m.user_id
+    ), account_counts AS (
+      SELECT CASE WHEN u.created_at BETWEEN $3::timestamptz AND $4::timestamptz
+                  THEN to_char(u.created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD') END AS day,
+             count(*) AS accounts
+      FROM users u LEFT JOIN membership_scope m ON m.user_id = u.id
+      WHERE u.deleted_at IS NULL AND (m.user_id IS NULL OR m.has_live_tenant)
+      GROUP BY 1
+    )
+    SELECT t.*, a.day, a.accounts
+    FROM tenant_counts t LEFT JOIN account_counts a ON true
+
+Nested Loop Left Join  (cost=4758.97..4762.58 rows=120 width=64) (actual time=64.013..64.025 rows=30 loops=1)
+  Buffers: shared hit=1379
+  CTE live_tenants
+    ->  Seq Scan on tenants  (cost=0.00..3.80 rows=100 width=28) (actual time=0.011..0.031 rows=99 loops=1)
+          Filter: ((qa_purge_started_at IS NULL) AND (status <> 'archived'::"TenantStatus") AND (data_classification = 'live'::"QaDataClassification"))
+          Rows Removed by Filter: 21
+          Buffers: shared hit=2
+  ->  Aggregate  (cost=3.50..3.51 rows=1 width=24) (actual time=0.062..0.062 rows=1 loops=1)
+        Buffers: shared hit=2
+        ->  CTE Scan on live_tenants  (cost=0.00..2.00 rows=100 width=12) (actual time=0.013..0.050 rows=99 loops=1)
+              Buffers: shared hit=2
+  ->  HashAggregate  (cost=4751.67..4754.07 rows=120 width=40) (actual time=63.948..63.956 rows=30 loops=1)
+        Group Key: CASE WHEN ((u.created_at >= '2026-11-02 00:00:00+00'::timestamp with time zone) AND (u.created_at <= '2026-12-01 12:00:00+00'::timestamp with time zone)) THEN to_char((u.created_at AT TIME ZONE 'UTC'::text), 'YYYY-MM-DD'::text) ELSE NULL::text END
+        Batches: 1  Memory Usage: 40kB
+        Buffers: shared hit=1377
+        ->  Hash Left Join  (cost=3067.82..4636.50 rows=23034 width=32) (actual time=35.602..60.387 rows=38055 loops=1)
+              Hash Cond: (u.id = m.user_id)
+              Filter: ((m.user_id IS NULL) OR (bool_or((t.id IS NOT NULL))))
+              Rows Removed by Filter: 7859
+              Buffers: shared hit=1377
+              ->  Seq Scan on users u  (cost=0.00..1218.00 rows=45838 width=24) (actual time=0.002..4.788 rows=45914 loops=1)
+                    Filter: (deleted_at IS NULL)
+                    Rows Removed by Filter: 2086
+                    Buffers: shared hit=738
+              ->  Hash  (cost=2498.01..2498.01 rows=45585 width=17) (actual time=35.503..35.506 rows=47000 loops=1)
+                    Buckets: 65536  Batches: 1  Memory Usage: 2762kB
+                    Buffers: shared hit=639
+                    ->  HashAggregate  (cost=2042.16..2498.01 rows=45585 width=17) (actual time=21.429..27.297 rows=47000 loops=1)
+                          Group Key: m.user_id
+                          Batches: 1  Memory Usage: 4625kB
+                          Buffers: shared hit=639
+                          ->  Hash Left Join  (cost=3.25..1783.71 rows=51689 width=32) (actual time=0.030..10.268 rows=51689 loops=1)
+                                Hash Cond: (m.tenant_id = t.id)
+                                Buffers: shared hit=639
+                                ->  Seq Scan on memberships m  (cost=0.00..1155.89 rows=51689 width=32) (actual time=0.002..3.174 rows=51689 loops=1)
+                                      Buffers: shared hit=639
+                                ->  Hash  (cost=2.00..2.00 rows=100 width=16) (actual time=0.021..0.022 rows=99 loops=1)
+                                      Buckets: 1024  Batches: 1  Memory Usage: 13kB
+                                      ->  CTE Scan on live_tenants t  (cost=0.00..2.00 rows=100 width=16) (actual time=0.000..0.007 rows=99 loops=1)
+Planning Time: 0.204 ms
+Execution Time: 64.818 ms
+
+===== before / summary / 90 days =====
+
+SELECT COUNT(*) AS "_count$_all" FROM (SELECT "public"."tenants"."id" FROM "public"."tenants" WHERE ("public"."tenants"."data_classification" = CAST($1::text AS "public"."QaDataClassification") AND "public"."tenants"."qa_purge_started_at" IS NULL AND "public"."tenants"."status" <> CAST($2::text AS "public"."TenantStatus")) OFFSET $3) AS "sub"
+Aggregate  (cost=6.25..6.26 rows=1 width=8) (actual time=0.037..0.037 rows=1 loops=1)
+  Buffers: shared hit=2
+  ->  Seq Scan on tenants  (cost=0.00..5.00 rows=100 width=16) (actual time=0.006..0.031 rows=99 loops=1)
+        Filter: ((qa_purge_started_at IS NULL) AND (status <> ('archived'::cstring)::"TenantStatus") AND (data_classification = ('live'::cstring)::"QaDataClassification"))
+        Rows Removed by Filter: 21
+        Buffers: shared hit=2
+Planning Time: 0.063 ms
+Execution Time: 0.045 ms
+
+SELECT COUNT(*) AS "_count$_all" FROM (SELECT "public"."tenants"."id" FROM "public"."tenants" WHERE ("public"."tenants"."data_classification" = CAST($1::text AS "public"."QaDataClassification") AND "public"."tenants"."qa_purge_started_at" IS NULL AND "public"."tenants"."status" <> CAST($2::text AS "public"."TenantStatus") AND "public"."tenants"."created_at" >= $3 AND "public"."tenants"."created_at" <= $4) OFFSET $5) AS "sub"
+Aggregate  (cost=5.61..5.62 rows=1 width=8) (actual time=0.015..0.015 rows=1 loops=1)
+  Buffers: shared hit=2
+  ->  Seq Scan on tenants  (cost=0.00..5.60 rows=1 width=16) (actual time=0.014..0.014 rows=0 loops=1)
+        Filter: ((qa_purge_started_at IS NULL) AND (created_at >= '2026-09-03 00:00:00+00'::timestamp with time zone) AND (created_at <= '2026-12-01 12:00:00+00'::timestamp with time zone) AND (status <> ('archived'::cstring)::"TenantStatus") AND (data_classification = ('live'::cstring)::"QaDataClassification"))
+        Rows Removed by Filter: 120
+        Buffers: shared hit=2
+Planning Time: 0.031 ms
+Execution Time: 0.020 ms
+
+SELECT COUNT(*) AS "_count$_all" FROM (SELECT "public"."tenants"."id" FROM "public"."tenants" WHERE ("public"."tenants"."data_classification" = CAST($1::text AS "public"."QaDataClassification") AND "public"."tenants"."qa_purge_started_at" IS NULL AND "public"."tenants"."status" = CAST($2::text AS "public"."TenantStatus")) OFFSET $3) AS "sub"
+Aggregate  (cost=5.88..5.88 rows=1 width=8) (actual time=0.051..0.051 rows=1 loops=1)
+  Buffers: shared hit=2
+  ->  Seq Scan on tenants  (cost=0.00..5.00 rows=70 width=16) (actual time=0.022..0.046 rows=69 loops=1)
+        Filter: ((qa_purge_started_at IS NULL) AND (data_classification = ('live'::cstring)::"QaDataClassification") AND (status = ('active'::cstring)::"TenantStatus"))
+        Rows Removed by Filter: 51
+        Buffers: shared hit=2
+Planning Time: 0.023 ms
+Execution Time: 0.055 ms
+
+SELECT "public"."users"."id", "public"."users"."created_at" FROM "public"."users" WHERE ("public"."users"."deleted_at" IS NULL AND (NOT EXISTS(SELECT "t0"."user_id" FROM "public"."memberships" AS "t0" WHERE (1=1 AND ("public"."users"."id") = ("t0"."user_id") AND "t0"."user_id" IS NOT NULL)) OR EXISTS(SELECT "t1"."user_id" FROM "public"."memberships" AS "t1" LEFT JOIN "public"."tenants" AS "j2" ON ("j2"."id") = ("t1"."tenant_id") WHERE ("j2"."data_classification" = CAST($1::text AS "public"."QaDataClassification") AND "j2"."qa_purge_started_at" IS NULL AND "j2"."status" <> CAST($2::text AS "public"."TenantStatus") AND ("j2"."id" IS NOT NULL) AND ("public"."users"."id") = ("t1"."user_id") AND "t1"."user_id" IS NOT NULL))) AND "public"."users"."created_at" >= $3 AND "public"."users"."created_at" <= $4) ORDER BY "public"."users"."id" ASC LIMIT $5 OFFSET $6
+Limit  (cost=0.29..336714.29 rows=10001 width=24) (actual time=38.391..47.722 rows=10001 loops=1)
+  Buffers: shared hit=17997
+  ->  Index Scan using users_pkey on users  (cost=0.29..869780.26 rows=25834 width=24) (actual time=27.062..35.877 rows=10001 loops=1)
+        Filter: ((deleted_at IS NULL) AND (created_at >= '2026-09-03 00:00:00+00'::timestamp with time zone) AND (created_at <= '2026-12-01 12:00:00+00'::timestamp with time zone) AND ((NOT (hashed SubPlan 2)) OR (hashed SubPlan 4)))
+        Rows Removed by Filter: 6650
+        Buffers: shared hit=17997
+        SubPlan 2
+          ->  Seq Scan on memberships t0  (cost=0.00..1155.89 rows=51689 width=16) (actual time=0.069..4.169 rows=51689 loops=1)
+                Filter: (user_id IS NOT NULL)
+                Buffers: shared hit=639
+        SubPlan 4
+          ->  Hash Join  (cost=6.25..1302.62 rows=43074 width=16) (actual time=0.145..8.939 rows=43082 loops=1)
+                Hash Cond: (t1.tenant_id = j2.id)
+                Buffers: shared hit=641
+                ->  Seq Scan on memberships t1  (cost=0.00..1155.89 rows=51689 width=32) (actual time=0.083..3.196 rows=51689 loops=1)
+                      Filter: (user_id IS NOT NULL)
+                      Buffers: shared hit=639
+                ->  Hash  (cost=5.00..5.00 rows=100 width=16) (actual time=0.054..0.055 rows=99 loops=1)
+                      Buckets: 1024  Batches: 1  Memory Usage: 13kB
+                      Buffers: shared hit=2
+                      ->  Seq Scan on tenants j2  (cost=0.00..5.00 rows=100 width=16) (actual time=0.008..0.039 rows=99 loops=1)
+                            Filter: ((qa_purge_started_at IS NULL) AND (id IS NOT NULL) AND (status <> ('archived'::cstring)::"TenantStatus") AND (data_classification = ('live'::cstring)::"QaDataClassification"))
+                            Rows Removed by Filter: 21
+                            Buffers: shared hit=2
+Planning:
+  Buffers: shared hit=24
+Planning Time: 0.250 ms
+JIT:
+  Functions: 42
+  Options: Inlining false, Optimization false, Expressions true, Deforming true
+  Timing: Generation 1.034 ms, Inlining 0.000 ms, Optimization 0.658 ms, Emission 12.887 ms, Total 14.580 ms
+Execution Time: 49.148 ms
+
+SELECT COUNT(*) AS "_count$_all" FROM (SELECT "public"."users"."id" FROM "public"."users" WHERE ("public"."users"."deleted_at" IS NULL AND (NOT EXISTS(SELECT "t0"."user_id" FROM "public"."memberships" AS "t0" WHERE (1=1 AND ("public"."users"."id") = ("t0"."user_id") AND "t0"."user_id" IS NOT NULL)) OR EXISTS(SELECT "t1"."user_id" FROM "public"."memberships" AS "t1" LEFT JOIN "public"."tenants" AS "j2" ON ("j2"."id") = ("t1"."tenant_id") WHERE ("j2"."data_classification" = CAST($1::text AS "public"."QaDataClassification") AND "j2"."qa_purge_started_at" IS NULL AND "j2"."status" <> CAST($2::text AS "public"."TenantStatus") AND ("j2"."id" IS NOT NULL) AND ("public"."users"."id") = ("t1"."user_id") AND "t1"."user_id" IS NOT NULL)))) OFFSET $3) AS "sub"
+Aggregate  (cost=827982.36..827982.37 rows=1 width=8) (actual time=163.319..163.323 rows=1 loops=1)
+  Buffers: shared hit=2055
+  ->  Index Scan using users_deleted_at_idx on users  (cost=0.29..827552.62 rows=34379 width=16) (actual time=150.108..161.790 rows=38055 loops=1)
+        Index Cond: (deleted_at IS NULL)
+        Filter: ((NOT (hashed SubPlan 2)) OR (hashed SubPlan 4))
+        Rows Removed by Filter: 7859
+        Buffers: shared hit=2055
+        SubPlan 2
+          ->  Seq Scan on memberships t0  (cost=0.00..1155.89 rows=51689 width=16) (actual time=5.923..9.398 rows=51689 loops=1)
+                Filter: (user_id IS NOT NULL)
+                Buffers: shared hit=639
+        SubPlan 4
+          ->  Hash Join  (cost=6.25..1302.62 rows=43074 width=16) (actual time=5.546..13.588 rows=43082 loops=1)
+                Hash Cond: (t1.tenant_id = j2.id)
+                Buffers: shared hit=641
+                ->  Seq Scan on memberships t1  (cost=0.00..1155.89 rows=51689 width=32) (actual time=5.485..8.357 rows=51689 loops=1)
+                      Filter: (user_id IS NOT NULL)
+                      Buffers: shared hit=639
+                ->  Hash  (cost=5.00..5.00 rows=100 width=16) (actual time=0.050..0.051 rows=99 loops=1)
+                      Buckets: 1024  Batches: 1  Memory Usage: 13kB
+                      Buffers: shared hit=2
+                      ->  Seq Scan on tenants j2  (cost=0.00..5.00 rows=100 width=16) (actual time=0.012..0.036 rows=99 loops=1)
+                            Filter: ((qa_purge_started_at IS NULL) AND (id IS NOT NULL) AND (status <> ('archived'::cstring)::"TenantStatus") AND (data_classification = ('live'::cstring)::"QaDataClassification"))
+                            Rows Removed by Filter: 21
+                            Buffers: shared hit=2
+Planning:
+  Buffers: shared hit=24
+Planning Time: 0.286 ms
+JIT:
+  Functions: 43
+  Options: Inlining true, Optimization true, Expressions true, Deforming true
+  Timing: Generation 0.962 ms, Inlining 7.815 ms, Optimization 62.172 ms, Emission 57.159 ms, Total 128.108 ms
+Execution Time: 164.440 ms
+
+SELECT COUNT(*) AS "_count$_all" FROM (SELECT "public"."users"."id" FROM "public"."users" WHERE ("public"."users"."deleted_at" IS NULL AND (NOT EXISTS(SELECT "t0"."user_id" FROM "public"."memberships" AS "t0" WHERE (1=1 AND ("public"."users"."id") = ("t0"."user_id") AND "t0"."user_id" IS NOT NULL)) OR EXISTS(SELECT "t1"."user_id" FROM "public"."memberships" AS "t1" LEFT JOIN "public"."tenants" AS "j2" ON ("j2"."id") = ("t1"."tenant_id") WHERE ("j2"."data_classification" = CAST($1::text AS "public"."QaDataClassification") AND "j2"."qa_purge_started_at" IS NULL AND "j2"."status" <> CAST($2::text AS "public"."TenantStatus") AND ("j2"."id" IS NOT NULL) AND ("public"."users"."id") = ("t1"."user_id") AND "t1"."user_id" IS NOT NULL))) AND "public"."users"."created_at" >= $3 AND "public"."users"."created_at" <= $4) OFFSET $5) AS "sub"
+Aggregate  (cost=828104.74..828104.75 rows=1 width=8) (actual time=174.909..174.915 rows=1 loops=1)
+  Buffers: shared hit=2055
+  ->  Index Scan using users_deleted_at_idx on users  (cost=0.29..827781.81 rows=25834 width=16) (actual time=161.849..173.735 rows=28821 loops=1)
+        Index Cond: (deleted_at IS NULL)
+        Filter: ((created_at >= '2026-09-03 00:00:00+00'::timestamp with time zone) AND (created_at <= '2026-12-01 12:00:00+00'::timestamp with time zone) AND ((NOT (hashed SubPlan 2)) OR (hashed SubPlan 4)))
+        Rows Removed by Filter: 17093
+        Buffers: shared hit=2055
+        SubPlan 2
+          ->  Seq Scan on memberships t0  (cost=0.00..1155.89 rows=51689 width=16) (actual time=5.866..9.355 rows=51689 loops=1)
+                Filter: (user_id IS NOT NULL)
+                Buffers: shared hit=639
+        SubPlan 4
+          ->  Hash Join  (cost=6.25..1302.62 rows=43074 width=16) (actual time=6.052..14.186 rows=43082 loops=1)
+                Hash Cond: (t1.tenant_id = j2.id)
+                Buffers: shared hit=641
+                ->  Seq Scan on memberships t1  (cost=0.00..1155.89 rows=51689 width=32) (actual time=5.983..8.872 rows=51689 loops=1)
+                      Filter: (user_id IS NOT NULL)
+                      Buffers: shared hit=639
+                ->  Hash  (cost=5.00..5.00 rows=100 width=16) (actual time=0.057..0.061 rows=99 loops=1)
+                      Buckets: 1024  Batches: 1  Memory Usage: 13kB
+                      Buffers: shared hit=2
+                      ->  Seq Scan on tenants j2  (cost=0.00..5.00 rows=100 width=16) (actual time=0.016..0.042 rows=99 loops=1)
+                            Filter: ((qa_purge_started_at IS NULL) AND (id IS NOT NULL) AND (status <> ('archived'::cstring)::"TenantStatus") AND (data_classification = ('live'::cstring)::"QaDataClassification"))
+                            Rows Removed by Filter: 21
+                            Buffers: shared hit=2
+Planning:
+  Buffers: shared hit=24
+Planning Time: 0.308 ms
+JIT:
+  Functions: 43
+  Options: Inlining true, Optimization true, Expressions true, Deforming true
+  Timing: Generation 0.983 ms, Inlining 8.436 ms, Optimization 66.856 ms, Emission 63.073 ms, Total 139.348 ms
+Execution Time: 176.045 ms
+
+===== after / summary / 90 days =====
+
+WITH live_tenants AS (
+      SELECT id, status, created_at FROM tenants
+      WHERE data_classification = 'live' AND qa_purge_started_at IS NULL
+        AND status <> 'archived'
+    ), tenant_counts AS (
+      SELECT count(*) AS businesses,
+             count(*) FILTER (WHERE status = 'active') AS "activeBusinesses",
+             count(*) FILTER (WHERE created_at BETWEEN $1::timestamptz
+                                                 AND $2::timestamptz) AS "newBusinesses"
+      FROM live_tenants
+    ), membership_scope AS (
+      SELECT m.user_id, bool_or(t.id IS NOT NULL) AS has_live_tenant
+      FROM memberships m LEFT JOIN live_tenants t ON t.id = m.tenant_id
+      GROUP BY m.user_id
+    ), account_counts AS (
+      SELECT CASE WHEN u.created_at BETWEEN $3::timestamptz AND $4::timestamptz
+                  THEN to_char(u.created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD') END AS day,
+             count(*) AS accounts
+      FROM users u LEFT JOIN membership_scope m ON m.user_id = u.id
+      WHERE u.deleted_at IS NULL AND (m.user_id IS NULL OR m.has_live_tenant)
+      GROUP BY 1
+    )
+    SELECT t.*, a.day, a.accounts
+    FROM tenant_counts t LEFT JOIN account_counts a ON true
+
+Nested Loop Left Join  (cost=4758.97..4762.58 rows=120 width=64) (actual time=78.925..78.945 rows=90 loops=1)
+  Buffers: shared hit=1379
+  CTE live_tenants
+    ->  Seq Scan on tenants  (cost=0.00..3.80 rows=100 width=28) (actual time=0.012..0.031 rows=99 loops=1)
+          Filter: ((qa_purge_started_at IS NULL) AND (status <> 'archived'::"TenantStatus") AND (data_classification = 'live'::"QaDataClassification"))
+          Rows Removed by Filter: 21
+          Buffers: shared hit=2
+  ->  Aggregate  (cost=3.50..3.51 rows=1 width=24) (actual time=0.061..0.062 rows=1 loops=1)
+        Buffers: shared hit=2
+        ->  CTE Scan on live_tenants  (cost=0.00..2.00 rows=100 width=12) (actual time=0.014..0.050 rows=99 loops=1)
+              Buffers: shared hit=2
+  ->  HashAggregate  (cost=4751.67..4754.07 rows=120 width=40) (actual time=78.862..78.874 rows=90 loops=1)
+        Group Key: CASE WHEN ((u.created_at >= '2026-09-03 00:00:00+00'::timestamp with time zone) AND (u.created_at <= '2026-12-01 12:00:00+00'::timestamp with time zone)) THEN to_char((u.created_at AT TIME ZONE 'UTC'::text), 'YYYY-MM-DD'::text) ELSE NULL::text END
+        Batches: 1  Memory Usage: 40kB
+        Buffers: shared hit=1377
+        ->  Hash Left Join  (cost=3067.82..4636.50 rows=23034 width=32) (actual time=43.889..74.612 rows=38055 loops=1)
+              Hash Cond: (u.id = m.user_id)
+              Filter: ((m.user_id IS NULL) OR (bool_or((t.id IS NOT NULL))))
+              Rows Removed by Filter: 7859
+              Buffers: shared hit=1377
+              ->  Seq Scan on users u  (cost=0.00..1218.00 rows=45838 width=24) (actual time=0.002..4.625 rows=45914 loops=1)
+                    Filter: (deleted_at IS NULL)
+                    Rows Removed by Filter: 2086
+                    Buffers: shared hit=738
+              ->  Hash  (cost=2498.01..2498.01 rows=45585 width=17) (actual time=43.739..43.741 rows=47000 loops=1)
+                    Buckets: 65536  Batches: 1  Memory Usage: 2762kB
+                    Buffers: shared hit=639
+                    ->  HashAggregate  (cost=2042.16..2498.01 rows=45585 width=17) (actual time=31.557..37.818 rows=47000 loops=1)
+                          Group Key: m.user_id
+                          Batches: 1  Memory Usage: 4625kB
+                          Buffers: shared hit=639
+                          ->  Hash Left Join  (cost=3.25..1783.71 rows=51689 width=32) (actual time=0.039..14.762 rows=51689 loops=1)
+                                Hash Cond: (m.tenant_id = t.id)
+                                Buffers: shared hit=639
+                                ->  Seq Scan on memberships m  (cost=0.00..1155.89 rows=51689 width=32) (actual time=0.009..5.290 rows=51689 loops=1)
+                                      Buffers: shared hit=639
+                                ->  Hash  (cost=2.00..2.00 rows=100 width=16) (actual time=0.022..0.023 rows=99 loops=1)
+                                      Buckets: 1024  Batches: 1  Memory Usage: 13kB
+                                      ->  CTE Scan on live_tenants t  (cost=0.00..2.00 rows=100 width=16) (actual time=0.001..0.008 rows=99 loops=1)
+Planning Time: 0.214 ms
+Execution Time: 79.679 ms
+
+===== before / businesses / first =====
+
+SELECT "public"."tenants"."id", "public"."tenants"."name", "public"."tenants"."slug", "public"."tenants"."status"::text, "public"."tenants"."created_at", "public"."tenants"."updated_at" FROM "public"."tenants" WHERE ("public"."tenants"."data_classification" = CAST($1::text AS "public"."QaDataClassification") AND "public"."tenants"."qa_purge_started_at" IS NULL AND "public"."tenants"."status" <> CAST($2::text AS "public"."TenantStatus")) ORDER BY "public"."tenants"."id" ASC LIMIT $3 OFFSET $4
+Limit  (cost=8.82..8.95 rows=51 width=80) (actual time=0.108..0.113 rows=51 loops=1)
+  Buffers: shared hit=12
+  ->  Sort  (cost=8.82..9.07 rows=100 width=80) (actual time=0.107..0.109 rows=51 loops=1)
+        Sort Key: id
+        Sort Method: quicksort  Memory: 38kB
+        Buffers: shared hit=12
+        ->  Seq Scan on tenants  (cost=0.00..5.50 rows=100 width=80) (actual time=0.022..0.064 rows=99 loops=1)
+              Filter: ((qa_purge_started_at IS NULL) AND (status <> ('archived'::cstring)::"TenantStatus") AND (data_classification = ('live'::cstring)::"QaDataClassification"))
+              Rows Removed by Filter: 21
+              Buffers: shared hit=9
+Planning:
+  Buffers: shared hit=157
+Planning Time: 0.739 ms
+Execution Time: 0.132 ms
+
+SELECT "public"."memberships"."id", "public"."memberships"."tenant_id", "public"."memberships"."user_id" FROM "public"."memberships" LEFT JOIN "public"."users" AS "j0" ON ("j0"."id") = ("public"."memberships"."user_id") WHERE ("public"."memberships"."tenant_id" IN ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28,$29,$30,$31,$32,$33,$34,$35,$36,$37,$38,$39,$40,$41,$42,$43,$44,$45,$46,$47,$48,$49,$50) AND ("j0"."deleted_at" IS NULL AND ("j0"."id" IS NOT NULL))) OFFSET $51
+Hash Join  (cost=1569.60..3169.84 rows=21031 width=48) (actual time=6.076..18.473 rows=20985 loops=1)
+  Hash Cond: (j0.id = memberships.user_id)
+  Buffers: shared hit=1480
+  ->  Seq Scan on users j0  (cost=0.00..1218.00 rows=45850 width=16) (actual time=0.005..5.201 rows=45914 loops=1)
+        Filter: ((deleted_at IS NULL) AND (id IS NOT NULL))
+        Rows Removed by Filter: 2086
+        Buffers: shared hit=738
+  ->  Hash  (cost=1294.38..1294.38 rows=22017 width=48) (actual time=6.018..6.021 rows=21940 loops=1)
+        Buckets: 32768  Batches: 1  Memory Usage: 1971kB
+        Buffers: shared hit=742
+        ->  Bitmap Heap Scan on memberships  (cost=325.13..1294.38 rows=22017 width=48) (actual time=0.574..3.360 rows=21940 loops=1)
+              Recheck Cond: (tenant_id = ANY ('{00d74d45-6730-a8ab-ed4d-2027bc05435c,01039059-4f48-8480-f97e-4e126f79b9b1,03c73f33-a67e-99d6-01cb-de343f7c6a59,040ac1da-a72d-a47c-c4a6-2eeae431432f,06abb03d-c9cb-a6a6-f780-d981136e0839,0a965186-655a-721b-ece2-3eb0fd01e615,0fb029b7-5332-951b-f1ff-556ac463ea95,115d631e-7c28-06ec-d7c0-84dfa7eb279c,1427dbce-dec7-19fb-901e-359a17613153,1919c0c7-2cb4-b948-1435-e12d73fd4766,1b4cb21b-c9d9-292b-abda-b75de46bfb25,1e20c4e2-a52d-deb5-9808-4396be00b422,1fd82b55-d845-9104-bdc6-2a203d579764,25a82f44-4c49-eca0-213d-517b7947be55,2b83e2cd-aec3-080e-82b4-0827ab836f55,2d5be081-09aa-5572-c5c1-b40adafd2c07,2df2c46b-04b6-8726-715c-3500161133c2,2f0f26f9-c044-2ed6-8c05-594dff3d7f6f,2f92d087-6b22-fca3-eae3-06f8221a3418,313310ca-8f26-aba9-714a-ac1452247d4b,318ee5d4-6016-e0f8-2c2e-efccbc7609af,3194b2ee-de00-46ca-612e-1d97684306dd,32e3fdef-02d0-5261-660d-9bb28c277274,32fa7a27-28c3-ac55-0843-f641952a0792,32fceb6b-6191-b049-a50f-7f3282b6c13a,37e802fa-0770-f489-f71c-1e4c5bc45d89,3829ee0d-3832-ecbb-6340-36f54215593c,39280010-cc5d-9617-67f6-2b354b0e1d28,3b5b7e36-519e-4fc8-444a-86e2b467173f,3f0107ad-2e6d-743d-7adf-0d0820015c14,400afbb1-b74f-70dc-6821-1bac40ef0f1e,4189f992-54ac-6945-155c-d8b28e364301,42bac3f8-60dd-f685-2e4d-180dd38e8667,4afeba2f-142c-f8c2-b8c0-a9dc8a601434,54d7002b-2934-94c4-f1ac-f27a8886d304,553fc54d-d005-57ff-38ee-c5ef24698782,556e8c1c-7378-ed6d-2cf5-cff2ffe41ef9,5c20575d-6104-94c1-88d4-276b197c1dd4,5de393ad-a802-2292-d8ad-0ab3fe864c05,60ff2ea2-07d5-e00b-f0a5-c76bb02b5079,62263525-c79b-dc51-b527-819e34f2b248,674d839e-c9a0-8f6a-4535-bb3e1c67274d,6933a757-2928-befd-f9ed-88ab8c0b0e8e,6dbb7be8-11d9-9bed-c7da-5ed00cf52ac2,6e8321f6-8757-dbdf-7abe-ade7956d0f31,71810b1e-0c98-8250-1d83-975be6a2fd78,74a6d4de-4910-337b-bf50-0b46c62ea3db,78fb383c-e947-b6a1-a94d-20d4831902a4,790de8e3-3ad7-b65d-38b1-ddff36e60018,7aea640d-3b98-389d-304a-9a771a5cea20}'::uuid[]))
+              Heap Blocks: exact=639
+              Buffers: shared hit=742
+              ->  Bitmap Index Scan on memberships_tenant_role_idx  (cost=0.00..319.50 rows=22017 width=0) (actual time=0.521..0.522 rows=21940 loops=1)
+                    Index Cond: (tenant_id = ANY ('{00d74d45-6730-a8ab-ed4d-2027bc05435c,01039059-4f48-8480-f97e-4e126f79b9b1,03c73f33-a67e-99d6-01cb-de343f7c6a59,040ac1da-a72d-a47c-c4a6-2eeae431432f,06abb03d-c9cb-a6a6-f780-d981136e0839,0a965186-655a-721b-ece2-3eb0fd01e615,0fb029b7-5332-951b-f1ff-556ac463ea95,115d631e-7c28-06ec-d7c0-84dfa7eb279c,1427dbce-dec7-19fb-901e-359a17613153,1919c0c7-2cb4-b948-1435-e12d73fd4766,1b4cb21b-c9d9-292b-abda-b75de46bfb25,1e20c4e2-a52d-deb5-9808-4396be00b422,1fd82b55-d845-9104-bdc6-2a203d579764,25a82f44-4c49-eca0-213d-517b7947be55,2b83e2cd-aec3-080e-82b4-0827ab836f55,2d5be081-09aa-5572-c5c1-b40adafd2c07,2df2c46b-04b6-8726-715c-3500161133c2,2f0f26f9-c044-2ed6-8c05-594dff3d7f6f,2f92d087-6b22-fca3-eae3-06f8221a3418,313310ca-8f26-aba9-714a-ac1452247d4b,318ee5d4-6016-e0f8-2c2e-efccbc7609af,3194b2ee-de00-46ca-612e-1d97684306dd,32e3fdef-02d0-5261-660d-9bb28c277274,32fa7a27-28c3-ac55-0843-f641952a0792,32fceb6b-6191-b049-a50f-7f3282b6c13a,37e802fa-0770-f489-f71c-1e4c5bc45d89,3829ee0d-3832-ecbb-6340-36f54215593c,39280010-cc5d-9617-67f6-2b354b0e1d28,3b5b7e36-519e-4fc8-444a-86e2b467173f,3f0107ad-2e6d-743d-7adf-0d0820015c14,400afbb1-b74f-70dc-6821-1bac40ef0f1e,4189f992-54ac-6945-155c-d8b28e364301,42bac3f8-60dd-f685-2e4d-180dd38e8667,4afeba2f-142c-f8c2-b8c0-a9dc8a601434,54d7002b-2934-94c4-f1ac-f27a8886d304,553fc54d-d005-57ff-38ee-c5ef24698782,556e8c1c-7378-ed6d-2cf5-cff2ffe41ef9,5c20575d-6104-94c1-88d4-276b197c1dd4,5de393ad-a802-2292-d8ad-0ab3fe864c05,60ff2ea2-07d5-e00b-f0a5-c76bb02b5079,62263525-c79b-dc51-b527-819e34f2b248,674d839e-c9a0-8f6a-4535-bb3e1c67274d,6933a757-2928-befd-f9ed-88ab8c0b0e8e,6dbb7be8-11d9-9bed-c7da-5ed00cf52ac2,6e8321f6-8757-dbdf-7abe-ade7956d0f31,71810b1e-0c98-8250-1d83-975be6a2fd78,74a6d4de-4910-337b-bf50-0b46c62ea3db,78fb383c-e947-b6a1-a94d-20d4831902a4,790de8e3-3ad7-b65d-38b1-ddff36e60018,7aea640d-3b98-389d-304a-9a771a5cea20}'::uuid[]))
+                    Buffers: shared hit=103
+Planning:
+  Buffers: shared hit=259
+Planning Time: 1.104 ms
+Execution Time: 19.372 ms
+
+===== after / businesses / first =====
+
+SELECT "public"."tenants"."id", "public"."tenants"."name", "public"."tenants"."slug", "public"."tenants"."status"::text, "public"."tenants"."created_at", "public"."tenants"."updated_at" FROM "public"."tenants" WHERE ("public"."tenants"."data_classification" = CAST($1::text AS "public"."QaDataClassification") AND "public"."tenants"."qa_purge_started_at" IS NULL AND "public"."tenants"."status" <> CAST($2::text AS "public"."TenantStatus")) ORDER BY "public"."tenants"."id" ASC LIMIT $3 OFFSET $4
+Limit  (cost=8.82..8.95 rows=51 width=80) (actual time=0.113..0.118 rows=51 loops=1)
+  Buffers: shared hit=12
+  ->  Sort  (cost=8.82..9.07 rows=100 width=80) (actual time=0.112..0.114 rows=51 loops=1)
+        Sort Key: id
+        Sort Method: quicksort  Memory: 38kB
+        Buffers: shared hit=12
+        ->  Seq Scan on tenants  (cost=0.00..5.50 rows=100 width=80) (actual time=0.023..0.073 rows=99 loops=1)
+              Filter: ((qa_purge_started_at IS NULL) AND (status <> ('archived'::cstring)::"TenantStatus") AND (data_classification = ('live'::cstring)::"QaDataClassification"))
+              Rows Removed by Filter: 21
+              Buffers: shared hit=9
+Planning:
+  Buffers: shared hit=157
+Planning Time: 0.561 ms
+Execution Time: 0.142 ms
+
+
+        SELECT m.tenant_id AS "tenantId", count(DISTINCT m.user_id) AS users
+        FROM memberships m
+        JOIN users u ON u.id = m.user_id AND u.deleted_at IS NULL
+        WHERE m.tenant_id = ANY($1::uuid[])
+        GROUP BY m.tenant_id
+
+GroupAggregate  (cost=4679.89..4838.83 rows=120 width=24) (actual time=26.446..28.526 rows=50 loops=1)
+  Group Key: m.tenant_id
+  Buffers: shared hit=1480
+  ->  Sort  (cost=4679.89..4732.47 rows=21031 width=32) (actual time=26.400..27.113 rows=20985 loops=1)
+        Sort Key: m.tenant_id, m.user_id
+        Sort Method: quicksort  Memory: 1916kB
+        Buffers: shared hit=1480
+        ->  Hash Join  (cost=1569.60..3169.84 rows=21031 width=32) (actual time=5.875..18.170 rows=20985 loops=1)
+              Hash Cond: (u.id = m.user_id)
+              Buffers: shared hit=1480
+              ->  Seq Scan on users u  (cost=0.00..1218.00 rows=45850 width=16) (actual time=0.004..5.214 rows=45914 loops=1)
+                    Filter: (deleted_at IS NULL)
+                    Rows Removed by Filter: 2086
+                    Buffers: shared hit=738
+              ->  Hash  (cost=1294.38..1294.38 rows=22017 width=32) (actual time=5.798..5.798 rows=21940 loops=1)
+                    Buckets: 32768  Batches: 1  Memory Usage: 1628kB
+                    Buffers: shared hit=742
+                    ->  Bitmap Heap Scan on memberships m  (cost=325.13..1294.38 rows=22017 width=32) (actual time=0.606..3.335 rows=21940 loops=1)
+                          Recheck Cond: (tenant_id = ANY ('{00d74d45-6730-a8ab-ed4d-2027bc05435c,01039059-4f48-8480-f97e-4e126f79b9b1,03c73f33-a67e-99d6-01cb-de343f7c6a59,040ac1da-a72d-a47c-c4a6-2eeae431432f,06abb03d-c9cb-a6a6-f780-d981136e0839,0a965186-655a-721b-ece2-3eb0fd01e615,0fb029b7-5332-951b-f1ff-556ac463ea95,115d631e-7c28-06ec-d7c0-84dfa7eb279c,1427dbce-dec7-19fb-901e-359a17613153,1919c0c7-2cb4-b948-1435-e12d73fd4766,1b4cb21b-c9d9-292b-abda-b75de46bfb25,1e20c4e2-a52d-deb5-9808-4396be00b422,1fd82b55-d845-9104-bdc6-2a203d579764,25a82f44-4c49-eca0-213d-517b7947be55,2b83e2cd-aec3-080e-82b4-0827ab836f55,2d5be081-09aa-5572-c5c1-b40adafd2c07,2df2c46b-04b6-8726-715c-3500161133c2,2f0f26f9-c044-2ed6-8c05-594dff3d7f6f,2f92d087-6b22-fca3-eae3-06f8221a3418,313310ca-8f26-aba9-714a-ac1452247d4b,318ee5d4-6016-e0f8-2c2e-efccbc7609af,3194b2ee-de00-46ca-612e-1d97684306dd,32e3fdef-02d0-5261-660d-9bb28c277274,32fa7a27-28c3-ac55-0843-f641952a0792,32fceb6b-6191-b049-a50f-7f3282b6c13a,37e802fa-0770-f489-f71c-1e4c5bc45d89,3829ee0d-3832-ecbb-6340-36f54215593c,39280010-cc5d-9617-67f6-2b354b0e1d28,3b5b7e36-519e-4fc8-444a-86e2b467173f,3f0107ad-2e6d-743d-7adf-0d0820015c14,400afbb1-b74f-70dc-6821-1bac40ef0f1e,4189f992-54ac-6945-155c-d8b28e364301,42bac3f8-60dd-f685-2e4d-180dd38e8667,4afeba2f-142c-f8c2-b8c0-a9dc8a601434,54d7002b-2934-94c4-f1ac-f27a8886d304,553fc54d-d005-57ff-38ee-c5ef24698782,556e8c1c-7378-ed6d-2cf5-cff2ffe41ef9,5c20575d-6104-94c1-88d4-276b197c1dd4,5de393ad-a802-2292-d8ad-0ab3fe864c05,60ff2ea2-07d5-e00b-f0a5-c76bb02b5079,62263525-c79b-dc51-b527-819e34f2b248,674d839e-c9a0-8f6a-4535-bb3e1c67274d,6933a757-2928-befd-f9ed-88ab8c0b0e8e,6dbb7be8-11d9-9bed-c7da-5ed00cf52ac2,6e8321f6-8757-dbdf-7abe-ade7956d0f31,71810b1e-0c98-8250-1d83-975be6a2fd78,74a6d4de-4910-337b-bf50-0b46c62ea3db,78fb383c-e947-b6a1-a94d-20d4831902a4,790de8e3-3ad7-b65d-38b1-ddff36e60018,7aea640d-3b98-389d-304a-9a771a5cea20}'::uuid[]))
+                          Heap Blocks: exact=639
+                          Buffers: shared hit=742
+                          ->  Bitmap Index Scan on memberships_tenant_role_idx  (cost=0.00..319.50 rows=22017 width=0) (actual time=0.557..0.557 rows=21940 loops=1)
+                                Index Cond: (tenant_id = ANY ('{00d74d45-6730-a8ab-ed4d-2027bc05435c,01039059-4f48-8480-f97e-4e126f79b9b1,03c73f33-a67e-99d6-01cb-de343f7c6a59,040ac1da-a72d-a47c-c4a6-2eeae431432f,06abb03d-c9cb-a6a6-f780-d981136e0839,0a965186-655a-721b-ece2-3eb0fd01e615,0fb029b7-5332-951b-f1ff-556ac463ea95,115d631e-7c28-06ec-d7c0-84dfa7eb279c,1427dbce-dec7-19fb-901e-359a17613153,1919c0c7-2cb4-b948-1435-e12d73fd4766,1b4cb21b-c9d9-292b-abda-b75de46bfb25,1e20c4e2-a52d-deb5-9808-4396be00b422,1fd82b55-d845-9104-bdc6-2a203d579764,25a82f44-4c49-eca0-213d-517b7947be55,2b83e2cd-aec3-080e-82b4-0827ab836f55,2d5be081-09aa-5572-c5c1-b40adafd2c07,2df2c46b-04b6-8726-715c-3500161133c2,2f0f26f9-c044-2ed6-8c05-594dff3d7f6f,2f92d087-6b22-fca3-eae3-06f8221a3418,313310ca-8f26-aba9-714a-ac1452247d4b,318ee5d4-6016-e0f8-2c2e-efccbc7609af,3194b2ee-de00-46ca-612e-1d97684306dd,32e3fdef-02d0-5261-660d-9bb28c277274,32fa7a27-28c3-ac55-0843-f641952a0792,32fceb6b-6191-b049-a50f-7f3282b6c13a,37e802fa-0770-f489-f71c-1e4c5bc45d89,3829ee0d-3832-ecbb-6340-36f54215593c,39280010-cc5d-9617-67f6-2b354b0e1d28,3b5b7e36-519e-4fc8-444a-86e2b467173f,3f0107ad-2e6d-743d-7adf-0d0820015c14,400afbb1-b74f-70dc-6821-1bac40ef0f1e,4189f992-54ac-6945-155c-d8b28e364301,42bac3f8-60dd-f685-2e4d-180dd38e8667,4afeba2f-142c-f8c2-b8c0-a9dc8a601434,54d7002b-2934-94c4-f1ac-f27a8886d304,553fc54d-d005-57ff-38ee-c5ef24698782,556e8c1c-7378-ed6d-2cf5-cff2ffe41ef9,5c20575d-6104-94c1-88d4-276b197c1dd4,5de393ad-a802-2292-d8ad-0ab3fe864c05,60ff2ea2-07d5-e00b-f0a5-c76bb02b5079,62263525-c79b-dc51-b527-819e34f2b248,674d839e-c9a0-8f6a-4535-bb3e1c67274d,6933a757-2928-befd-f9ed-88ab8c0b0e8e,6dbb7be8-11d9-9bed-c7da-5ed00cf52ac2,6e8321f6-8757-dbdf-7abe-ade7956d0f31,71810b1e-0c98-8250-1d83-975be6a2fd78,74a6d4de-4910-337b-bf50-0b46c62ea3db,78fb383c-e947-b6a1-a94d-20d4831902a4,790de8e3-3ad7-b65d-38b1-ddff36e60018,7aea640d-3b98-389d-304a-9a771a5cea20}'::uuid[]))
+                                Buffers: shared hit=103
+Planning:
+  Buffers: shared hit=272
+Planning Time: 1.017 ms
+Execution Time: 28.782 ms
+
+===== before / businesses / second =====
+
+SELECT "public"."tenants"."id", "public"."tenants"."name", "public"."tenants"."slug", "public"."tenants"."status"::text, "public"."tenants"."created_at", "public"."tenants"."updated_at" FROM "public"."tenants" WHERE ("public"."tenants"."data_classification" = CAST($1::text AS "public"."QaDataClassification") AND "public"."tenants"."qa_purge_started_at" IS NULL AND "public"."tenants"."status" <> CAST($2::text AS "public"."TenantStatus") AND "public"."tenants"."id" >= (SELECT "public"."tenants"."id" FROM "public"."tenants" WHERE ("public"."tenants"."id") = ($3))) ORDER BY "public"."tenants"."id" ASC LIMIT $4 OFFSET $5
+Limit  (cost=9.80..9.88 rows=32 width=80) (actual time=0.052..0.056 rows=49 loops=1)
+  Buffers: shared hit=4
+  InitPlan 1 (returns $0)
+    ->  Seq Scan on tenants tenants_1  (cost=0.00..3.50 rows=1 width=16) (actual time=0.002..0.006 rows=1 loops=1)
+          Filter: (id = '7aea640d-3b98-389d-304a-9a771a5cea20'::uuid)
+          Rows Removed by Filter: 119
+          Buffers: shared hit=2
+  ->  Sort  (cost=6.30..6.38 rows=33 width=80) (actual time=0.051..0.052 rows=50 loops=1)
+        Sort Key: tenants.id
+        Sort Method: quicksort  Memory: 31kB
+        Buffers: shared hit=4
+        ->  Seq Scan on tenants  (cost=0.00..5.47 rows=33 width=80) (actual time=0.014..0.036 rows=50 loops=1)
+              Filter: ((qa_purge_started_at IS NULL) AND (id >= $0) AND (status <> ('archived'::cstring)::"TenantStatus") AND (data_classification = ('live'::cstring)::"QaDataClassification"))
+              Rows Removed by Filter: 70
+              Buffers: shared hit=4
+Planning:
+  Buffers: shared hit=3
+Planning Time: 0.099 ms
+Execution Time: 0.072 ms
+
+SELECT "public"."memberships"."id", "public"."memberships"."tenant_id", "public"."memberships"."user_id" FROM "public"."memberships" LEFT JOIN "public"."users" AS "j0" ON ("j0"."id") = ("public"."memberships"."user_id") WHERE ("public"."memberships"."tenant_id" IN ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28,$29,$30,$31,$32,$33,$34,$35,$36,$37,$38,$39,$40,$41,$42,$43,$44,$45,$46,$47,$48,$49) AND ("j0"."deleted_at" IS NULL AND ("j0"."id" IS NOT NULL))) OFFSET $50
+Hash Join  (cost=1537.36..3128.89 rows=20159 width=48) (actual time=5.166..15.628 rows=20225 loops=1)
+  Hash Cond: (j0.id = memberships.user_id)
+  Buffers: shared hit=1477
+  ->  Seq Scan on users j0  (cost=0.00..1218.00 rows=45850 width=16) (actual time=0.004..4.432 rows=45914 loops=1)
+        Filter: ((deleted_at IS NULL) AND (id IS NOT NULL))
+        Rows Removed by Filter: 2086
+        Buffers: shared hit=738
+  ->  Hash  (cost=1273.56..1273.56 rows=21104 width=48) (actual time=5.105..5.106 rows=21142 loops=1)
+        Buckets: 32768  Batches: 1  Memory Usage: 1908kB
+        Buffers: shared hit=739
+        ->  Bitmap Heap Scan on memberships  (cost=318.00..1273.56 rows=21104 width=48) (actual time=0.484..2.697 rows=21142 loops=1)
+              Recheck Cond: (tenant_id = ANY ('{7c853f6c-f284-c93a-96e1-f82e01e2bb47,813c1269-f8e2-af03-ac2f-3c8412bed750,81482554-000f-3405-70e9-7f25193a8bc4,830ff3c6-7a1a-2082-2342-b16249c416b0,8356a1bc-d1d8-4ed9-92d2-5381c9ac1123,845d4916-c837-5286-187b-cc0ef49d231e,8752f217-2155-9289-7e62-92fcb6653733,878626af-7761-cadc-8518-b8f65f210493,902c4703-6f9d-f573-9ccd-17f96124a5ba,97170bca-f394-f019-9d8e-bb5ae829635c,97d7b1bd-1f20-9893-9d5f-bd5ac2421189,9df53237-6a54-4bb5-87dd-e8f9833c1ee7,9e85beb0-54a8-c5aa-5639-dfb3b31c99b1,9f9be008-d548-17ad-086e-f20ba7a9af97,9f9d222f-81f6-af2d-1041-48ca9ab62114,a09cc458-4240-ef2d-65e8-b2005e91f0d9,a0b13a69-10d0-ccfd-668a-31321fef9850,a15074ee-4d72-25e7-9f08-fec8ee26ee7d,a363fd28-2511-2487-bfb2-0659013af519,a63dfb3b-d8dd-85b3-16dd-3a871d96bd24,a7c996b9-cf17-5683-c591-dbdd5b3c3065,ab4d83e4-b1b6-5355-b1cf-6b88124524cf,ae04db8e-9403-ce6b-5eb3-58ccf80d76fb,aed60513-38ba-c5a9-291f-c62eafa35978,b0177d73-6c48-5122-1f7f-b4a78c65ea90,b2a51fa0-f054-72ec-b0cd-0549cdf96fba,b3df5bca-5b14-cda5-da2b-ae864d11b65f,b4317bc8-23a6-3edf-6a3f-5a0222b5fec3,b4d417e7-7836-2d77-6bd3-3a9a52ea8a82,b5219271-aaff-7250-4e6b-22624d880660,c16f69fb-774e-8181-f3da-18af1d354cbf,c2b2178b-0033-6654-752a-f183ffc227e8,cac8d469-122c-cc93-7479-b50cfc202c7e,cbc16a7e-101d-450a-1970-2aeebcfba926,cd0c547a-26d5-f4b1-1357-9ec3da163218,cd5f8539-f227-2f3e-1545-5bde95bce474,ce3cc16a-ba6c-2a38-2c52-7b7b4297b2e1,cefc1b5b-8c7b-048e-ce60-3ad5bdfe236e,d155d537-51ac-7849-c43e-ded18dd1953f,d46bef39-60de-f842-6a16-b68df68184d2,db43b792-161c-2415-4e37-42a6d4a154ed,e200642e-9071-1fe3-9a57-cd47b57d94b8,e26a2b76-b655-7444-b5c5-ba141cecbea5,e49faa0e-bd4b-3489-21eb-cc4ed9299477,e51a42b3-936f-3032-b0dc-7eafaa32c57f,ed965aa7-6e31-ae97-07cf-2c78ea35f528,f0de3974-a092-4c3a-2ccb-2193e4cb0fe3,f8b6fbf4-8857-c51b-6ca7-9aa2bb02a281,febe0277-53c1-e6ce-9acd-bbd9c80a8407}'::uuid[]))
+              Heap Blocks: exact=639
+              Buffers: shared hit=739
+              ->  Bitmap Index Scan on memberships_tenant_role_idx  (cost=0.00..312.60 rows=21104 width=0) (actual time=0.434..0.434 rows=21142 loops=1)
+                    Index Cond: (tenant_id = ANY ('{7c853f6c-f284-c93a-96e1-f82e01e2bb47,813c1269-f8e2-af03-ac2f-3c8412bed750,81482554-000f-3405-70e9-7f25193a8bc4,830ff3c6-7a1a-2082-2342-b16249c416b0,8356a1bc-d1d8-4ed9-92d2-5381c9ac1123,845d4916-c837-5286-187b-cc0ef49d231e,8752f217-2155-9289-7e62-92fcb6653733,878626af-7761-cadc-8518-b8f65f210493,902c4703-6f9d-f573-9ccd-17f96124a5ba,97170bca-f394-f019-9d8e-bb5ae829635c,97d7b1bd-1f20-9893-9d5f-bd5ac2421189,9df53237-6a54-4bb5-87dd-e8f9833c1ee7,9e85beb0-54a8-c5aa-5639-dfb3b31c99b1,9f9be008-d548-17ad-086e-f20ba7a9af97,9f9d222f-81f6-af2d-1041-48ca9ab62114,a09cc458-4240-ef2d-65e8-b2005e91f0d9,a0b13a69-10d0-ccfd-668a-31321fef9850,a15074ee-4d72-25e7-9f08-fec8ee26ee7d,a363fd28-2511-2487-bfb2-0659013af519,a63dfb3b-d8dd-85b3-16dd-3a871d96bd24,a7c996b9-cf17-5683-c591-dbdd5b3c3065,ab4d83e4-b1b6-5355-b1cf-6b88124524cf,ae04db8e-9403-ce6b-5eb3-58ccf80d76fb,aed60513-38ba-c5a9-291f-c62eafa35978,b0177d73-6c48-5122-1f7f-b4a78c65ea90,b2a51fa0-f054-72ec-b0cd-0549cdf96fba,b3df5bca-5b14-cda5-da2b-ae864d11b65f,b4317bc8-23a6-3edf-6a3f-5a0222b5fec3,b4d417e7-7836-2d77-6bd3-3a9a52ea8a82,b5219271-aaff-7250-4e6b-22624d880660,c16f69fb-774e-8181-f3da-18af1d354cbf,c2b2178b-0033-6654-752a-f183ffc227e8,cac8d469-122c-cc93-7479-b50cfc202c7e,cbc16a7e-101d-450a-1970-2aeebcfba926,cd0c547a-26d5-f4b1-1357-9ec3da163218,cd5f8539-f227-2f3e-1545-5bde95bce474,ce3cc16a-ba6c-2a38-2c52-7b7b4297b2e1,cefc1b5b-8c7b-048e-ce60-3ad5bdfe236e,d155d537-51ac-7849-c43e-ded18dd1953f,d46bef39-60de-f842-6a16-b68df68184d2,db43b792-161c-2415-4e37-42a6d4a154ed,e200642e-9071-1fe3-9a57-cd47b57d94b8,e26a2b76-b655-7444-b5c5-ba141cecbea5,e49faa0e-bd4b-3489-21eb-cc4ed9299477,e51a42b3-936f-3032-b0dc-7eafaa32c57f,ed965aa7-6e31-ae97-07cf-2c78ea35f528,f0de3974-a092-4c3a-2ccb-2193e4cb0fe3,f8b6fbf4-8857-c51b-6ca7-9aa2bb02a281,febe0277-53c1-e6ce-9acd-bbd9c80a8407}'::uuid[]))
+                    Buffers: shared hit=100
+Planning:
+  Buffers: shared hit=12
+Planning Time: 0.191 ms
+Execution Time: 16.401 ms
+
+===== after / businesses / second =====
+
+SELECT "public"."tenants"."id", "public"."tenants"."name", "public"."tenants"."slug", "public"."tenants"."status"::text, "public"."tenants"."created_at", "public"."tenants"."updated_at" FROM "public"."tenants" WHERE ("public"."tenants"."data_classification" = CAST($1::text AS "public"."QaDataClassification") AND "public"."tenants"."qa_purge_started_at" IS NULL AND "public"."tenants"."status" <> CAST($2::text AS "public"."TenantStatus") AND "public"."tenants"."id" >= (SELECT "public"."tenants"."id" FROM "public"."tenants" WHERE ("public"."tenants"."id") = ($3))) ORDER BY "public"."tenants"."id" ASC LIMIT $4 OFFSET $5
+Limit  (cost=9.80..9.88 rows=32 width=80) (actual time=0.052..0.057 rows=49 loops=1)
+  Buffers: shared hit=4
+  InitPlan 1 (returns $0)
+    ->  Seq Scan on tenants tenants_1  (cost=0.00..3.50 rows=1 width=16) (actual time=0.002..0.006 rows=1 loops=1)
+          Filter: (id = '7aea640d-3b98-389d-304a-9a771a5cea20'::uuid)
+          Rows Removed by Filter: 119
+          Buffers: shared hit=2
+  ->  Sort  (cost=6.30..6.38 rows=33 width=80) (actual time=0.051..0.053 rows=50 loops=1)
+        Sort Key: tenants.id
+        Sort Method: quicksort  Memory: 31kB
+        Buffers: shared hit=4
+        ->  Seq Scan on tenants  (cost=0.00..5.47 rows=33 width=80) (actual time=0.014..0.037 rows=50 loops=1)
+              Filter: ((qa_purge_started_at IS NULL) AND (id >= $0) AND (status <> ('archived'::cstring)::"TenantStatus") AND (data_classification = ('live'::cstring)::"QaDataClassification"))
+              Rows Removed by Filter: 70
+              Buffers: shared hit=4
+Planning:
+  Buffers: shared hit=3
+Planning Time: 0.103 ms
+Execution Time: 0.072 ms
+
+
+        SELECT m.tenant_id AS "tenantId", count(DISTINCT m.user_id) AS users
+        FROM memberships m
+        JOIN users u ON u.id = m.user_id AND u.deleted_at IS NULL
+        WHERE m.tenant_id = ANY($1::uuid[])
+        GROUP BY m.tenant_id
+
+GroupAggregate  (cost=4570.17..4722.56 rows=120 width=24) (actual time=23.778..25.922 rows=49 loops=1)
+  Group Key: m.tenant_id
+  Buffers: shared hit=1477
+  ->  Sort  (cost=4570.17..4620.57 rows=20159 width=32) (actual time=23.728..24.483 rows=20225 loops=1)
+        Sort Key: m.tenant_id, m.user_id
+        Sort Method: quicksort  Memory: 1875kB
+        Buffers: shared hit=1477
+        ->  Hash Join  (cost=1537.36..3128.89 rows=20159 width=32) (actual time=5.782..16.151 rows=20225 loops=1)
+              Hash Cond: (u.id = m.user_id)
+              Buffers: shared hit=1477
+              ->  Seq Scan on users u  (cost=0.00..1218.00 rows=45850 width=16) (actual time=0.003..4.473 rows=45914 loops=1)
+                    Filter: (deleted_at IS NULL)
+                    Rows Removed by Filter: 2086
+                    Buffers: shared hit=738
+              ->  Hash  (cost=1273.56..1273.56 rows=21104 width=32) (actual time=5.720..5.721 rows=21142 loops=1)
+                    Buckets: 32768  Batches: 1  Memory Usage: 1578kB
+                    Buffers: shared hit=739
+                    ->  Bitmap Heap Scan on memberships m  (cost=318.00..1273.56 rows=21104 width=32) (actual time=0.539..3.028 rows=21142 loops=1)
+                          Recheck Cond: (tenant_id = ANY ('{7c853f6c-f284-c93a-96e1-f82e01e2bb47,813c1269-f8e2-af03-ac2f-3c8412bed750,81482554-000f-3405-70e9-7f25193a8bc4,830ff3c6-7a1a-2082-2342-b16249c416b0,8356a1bc-d1d8-4ed9-92d2-5381c9ac1123,845d4916-c837-5286-187b-cc0ef49d231e,8752f217-2155-9289-7e62-92fcb6653733,878626af-7761-cadc-8518-b8f65f210493,902c4703-6f9d-f573-9ccd-17f96124a5ba,97170bca-f394-f019-9d8e-bb5ae829635c,97d7b1bd-1f20-9893-9d5f-bd5ac2421189,9df53237-6a54-4bb5-87dd-e8f9833c1ee7,9e85beb0-54a8-c5aa-5639-dfb3b31c99b1,9f9be008-d548-17ad-086e-f20ba7a9af97,9f9d222f-81f6-af2d-1041-48ca9ab62114,a09cc458-4240-ef2d-65e8-b2005e91f0d9,a0b13a69-10d0-ccfd-668a-31321fef9850,a15074ee-4d72-25e7-9f08-fec8ee26ee7d,a363fd28-2511-2487-bfb2-0659013af519,a63dfb3b-d8dd-85b3-16dd-3a871d96bd24,a7c996b9-cf17-5683-c591-dbdd5b3c3065,ab4d83e4-b1b6-5355-b1cf-6b88124524cf,ae04db8e-9403-ce6b-5eb3-58ccf80d76fb,aed60513-38ba-c5a9-291f-c62eafa35978,b0177d73-6c48-5122-1f7f-b4a78c65ea90,b2a51fa0-f054-72ec-b0cd-0549cdf96fba,b3df5bca-5b14-cda5-da2b-ae864d11b65f,b4317bc8-23a6-3edf-6a3f-5a0222b5fec3,b4d417e7-7836-2d77-6bd3-3a9a52ea8a82,b5219271-aaff-7250-4e6b-22624d880660,c16f69fb-774e-8181-f3da-18af1d354cbf,c2b2178b-0033-6654-752a-f183ffc227e8,cac8d469-122c-cc93-7479-b50cfc202c7e,cbc16a7e-101d-450a-1970-2aeebcfba926,cd0c547a-26d5-f4b1-1357-9ec3da163218,cd5f8539-f227-2f3e-1545-5bde95bce474,ce3cc16a-ba6c-2a38-2c52-7b7b4297b2e1,cefc1b5b-8c7b-048e-ce60-3ad5bdfe236e,d155d537-51ac-7849-c43e-ded18dd1953f,d46bef39-60de-f842-6a16-b68df68184d2,db43b792-161c-2415-4e37-42a6d4a154ed,e200642e-9071-1fe3-9a57-cd47b57d94b8,e26a2b76-b655-7444-b5c5-ba141cecbea5,e49faa0e-bd4b-3489-21eb-cc4ed9299477,e51a42b3-936f-3032-b0dc-7eafaa32c57f,ed965aa7-6e31-ae97-07cf-2c78ea35f528,f0de3974-a092-4c3a-2ccb-2193e4cb0fe3,f8b6fbf4-8857-c51b-6ca7-9aa2bb02a281,febe0277-53c1-e6ce-9acd-bbd9c80a8407}'::uuid[]))
+                          Heap Blocks: exact=639
+                          Buffers: shared hit=739
+                          ->  Bitmap Index Scan on memberships_tenant_role_idx  (cost=0.00..312.60 rows=21104 width=0) (actual time=0.464..0.464 rows=21142 loops=1)
+                                Index Cond: (tenant_id = ANY ('{7c853f6c-f284-c93a-96e1-f82e01e2bb47,813c1269-f8e2-af03-ac2f-3c8412bed750,81482554-000f-3405-70e9-7f25193a8bc4,830ff3c6-7a1a-2082-2342-b16249c416b0,8356a1bc-d1d8-4ed9-92d2-5381c9ac1123,845d4916-c837-5286-187b-cc0ef49d231e,8752f217-2155-9289-7e62-92fcb6653733,878626af-7761-cadc-8518-b8f65f210493,902c4703-6f9d-f573-9ccd-17f96124a5ba,97170bca-f394-f019-9d8e-bb5ae829635c,97d7b1bd-1f20-9893-9d5f-bd5ac2421189,9df53237-6a54-4bb5-87dd-e8f9833c1ee7,9e85beb0-54a8-c5aa-5639-dfb3b31c99b1,9f9be008-d548-17ad-086e-f20ba7a9af97,9f9d222f-81f6-af2d-1041-48ca9ab62114,a09cc458-4240-ef2d-65e8-b2005e91f0d9,a0b13a69-10d0-ccfd-668a-31321fef9850,a15074ee-4d72-25e7-9f08-fec8ee26ee7d,a363fd28-2511-2487-bfb2-0659013af519,a63dfb3b-d8dd-85b3-16dd-3a871d96bd24,a7c996b9-cf17-5683-c591-dbdd5b3c3065,ab4d83e4-b1b6-5355-b1cf-6b88124524cf,ae04db8e-9403-ce6b-5eb3-58ccf80d76fb,aed60513-38ba-c5a9-291f-c62eafa35978,b0177d73-6c48-5122-1f7f-b4a78c65ea90,b2a51fa0-f054-72ec-b0cd-0549cdf96fba,b3df5bca-5b14-cda5-da2b-ae864d11b65f,b4317bc8-23a6-3edf-6a3f-5a0222b5fec3,b4d417e7-7836-2d77-6bd3-3a9a52ea8a82,b5219271-aaff-7250-4e6b-22624d880660,c16f69fb-774e-8181-f3da-18af1d354cbf,c2b2178b-0033-6654-752a-f183ffc227e8,cac8d469-122c-cc93-7479-b50cfc202c7e,cbc16a7e-101d-450a-1970-2aeebcfba926,cd0c547a-26d5-f4b1-1357-9ec3da163218,cd5f8539-f227-2f3e-1545-5bde95bce474,ce3cc16a-ba6c-2a38-2c52-7b7b4297b2e1,cefc1b5b-8c7b-048e-ce60-3ad5bdfe236e,d155d537-51ac-7849-c43e-ded18dd1953f,d46bef39-60de-f842-6a16-b68df68184d2,db43b792-161c-2415-4e37-42a6d4a154ed,e200642e-9071-1fe3-9a57-cd47b57d94b8,e26a2b76-b655-7444-b5c5-ba141cecbea5,e49faa0e-bd4b-3489-21eb-cc4ed9299477,e51a42b3-936f-3032-b0dc-7eafaa32c57f,ed965aa7-6e31-ae97-07cf-2c78ea35f528,f0de3974-a092-4c3a-2ccb-2193e4cb0fe3,f8b6fbf4-8857-c51b-6ca7-9aa2bb02a281,febe0277-53c1-e6ce-9acd-bbd9c80a8407}'::uuid[]))
+                                Buffers: shared hit=100
+Planning:
+  Buffers: shared hit=12
+Planning Time: 0.172 ms
+Execution Time: 26.171 ms
+
+===== before / businesses / one =====
+
+SELECT "public"."tenants"."id", "public"."tenants"."name", "public"."tenants"."slug", "public"."tenants"."status"::text, "public"."tenants"."created_at", "public"."tenants"."updated_at" FROM "public"."tenants" WHERE ("public"."tenants"."data_classification" = CAST($1::text AS "public"."QaDataClassification") AND "public"."tenants"."qa_purge_started_at" IS NULL AND "public"."tenants"."status" <> CAST($2::text AS "public"."TenantStatus") AND ("public"."tenants"."name" ILIKE ('%' || $3 || '%') OR "public"."tenants"."slug" ILIKE ('%' || $4 || '%'))) ORDER BY "public"."tenants"."id" ASC LIMIT $5 OFFSET $6
+Limit  (cost=5.61..5.62 rows=1 width=80) (actual time=0.097..0.098 rows=1 loops=1)
+  Buffers: shared hit=2
+  ->  Sort  (cost=5.61..5.62 rows=1 width=80) (actual time=0.096..0.097 rows=1 loops=1)
+        Sort Key: id
+        Sort Method: quicksort  Memory: 25kB
+        Buffers: shared hit=2
+        ->  Seq Scan on tenants  (cost=0.00..5.60 rows=1 width=80) (actual time=0.070..0.081 rows=1 loops=1)
+              Filter: ((qa_purge_started_at IS NULL) AND ((name ~~* '%coop-101%'::text) OR (slug ~~* '%coop-101%'::text)) AND (status <> ('archived'::cstring)::"TenantStatus") AND (data_classification = ('live'::cstring)::"QaDataClassification"))
+              Rows Removed by Filter: 119
+              Buffers: shared hit=2
+Planning Time: 0.143 ms
+Execution Time: 0.111 ms
+
+SELECT "public"."memberships"."id", "public"."memberships"."tenant_id", "public"."memberships"."user_id" FROM "public"."memberships" LEFT JOIN "public"."users" AS "j0" ON ("j0"."id") = ("public"."memberships"."user_id") WHERE ("public"."memberships"."tenant_id" IN ($1) AND ("j0"."deleted_at" IS NULL AND ("j0"."id" IS NOT NULL))) OFFSET $2
+Hash Join  (cost=599.47..1993.14 rows=373 width=48) (actual time=0.456..7.885 rows=373 loops=1)
+  Hash Cond: (j0.id = memberships.user_id)
+  Buffers: shared hit=1131
+  ->  Seq Scan on users j0  (cost=0.00..1218.00 rows=45850 width=16) (actual time=0.003..4.532 rows=45914 loops=1)
+        Filter: ((deleted_at IS NULL) AND (id IS NOT NULL))
+        Rows Removed by Filter: 2086
+        Buffers: shared hit=738
+  ->  Hash  (cost=594.60..594.60 rows=390 width=48) (actual time=0.428..0.430 rows=391 loops=1)
+        Buckets: 1024  Batches: 1  Memory Usage: 39kB
+        Buffers: shared hit=393
+        ->  Bitmap Heap Scan on memberships  (cost=7.31..594.60 rows=390 width=48) (actual time=0.060..0.383 rows=391 loops=1)
+              Recheck Cond: (tenant_id = '845d4916-c837-5286-187b-cc0ef49d231e'::uuid)
+              Heap Blocks: exact=391
+              Buffers: shared hit=393
+              ->  Bitmap Index Scan on memberships_tenant_role_idx  (cost=0.00..7.21 rows=390 width=0) (actual time=0.033..0.033 rows=391 loops=1)
+                    Index Cond: (tenant_id = '845d4916-c837-5286-187b-cc0ef49d231e'::uuid)
+                    Buffers: shared hit=2
+Planning:
+  Buffers: shared hit=15
+Planning Time: 0.158 ms
+Execution Time: 7.962 ms
+
+===== after / businesses / one =====
+
+SELECT "public"."tenants"."id", "public"."tenants"."name", "public"."tenants"."slug", "public"."tenants"."status"::text, "public"."tenants"."created_at", "public"."tenants"."updated_at" FROM "public"."tenants" WHERE ("public"."tenants"."data_classification" = CAST($1::text AS "public"."QaDataClassification") AND "public"."tenants"."qa_purge_started_at" IS NULL AND "public"."tenants"."status" <> CAST($2::text AS "public"."TenantStatus") AND ("public"."tenants"."name" ILIKE ('%' || $3 || '%') OR "public"."tenants"."slug" ILIKE ('%' || $4 || '%'))) ORDER BY "public"."tenants"."id" ASC LIMIT $5 OFFSET $6
+Limit  (cost=5.61..5.62 rows=1 width=80) (actual time=0.110..0.111 rows=1 loops=1)
+  Buffers: shared hit=2
+  ->  Sort  (cost=5.61..5.62 rows=1 width=80) (actual time=0.109..0.110 rows=1 loops=1)
+        Sort Key: id
+        Sort Method: quicksort  Memory: 25kB
+        Buffers: shared hit=2
+        ->  Seq Scan on tenants  (cost=0.00..5.60 rows=1 width=80) (actual time=0.085..0.102 rows=1 loops=1)
+              Filter: ((qa_purge_started_at IS NULL) AND ((name ~~* '%coop-101%'::text) OR (slug ~~* '%coop-101%'::text)) AND (status <> ('archived'::cstring)::"TenantStatus") AND (data_classification = ('live'::cstring)::"QaDataClassification"))
+              Rows Removed by Filter: 119
+              Buffers: shared hit=2
+Planning Time: 0.141 ms
+Execution Time: 0.125 ms
+
+
+        SELECT m.tenant_id AS "tenantId", count(DISTINCT m.user_id) AS users
+        FROM memberships m
+        JOIN users u ON u.id = m.user_id AND u.deleted_at IS NULL
+        WHERE m.tenant_id = ANY($1::uuid[])
+        GROUP BY m.tenant_id
+
+GroupAggregate  (cost=2008.59..2012.53 rows=115 width=24) (actual time=8.604..8.606 rows=1 loops=1)
+  Group Key: m.tenant_id
+  Buffers: shared hit=1131
+  ->  Sort  (cost=2008.59..2009.52 rows=373 width=32) (actual time=8.557..8.571 rows=373 loops=1)
+        Sort Key: m.tenant_id, m.user_id
+        Sort Method: quicksort  Memory: 45kB
+        Buffers: shared hit=1131
+        ->  Hash Join  (cost=598.99..1992.65 rows=373 width=32) (actual time=0.458..8.331 rows=373 loops=1)
+              Hash Cond: (u.id = m.user_id)
+              Buffers: shared hit=1131
+              ->  Seq Scan on users u  (cost=0.00..1218.00 rows=45850 width=16) (actual time=0.003..4.872 rows=45914 loops=1)
+                    Filter: (deleted_at IS NULL)
+                    Rows Removed by Filter: 2086
+                    Buffers: shared hit=738
+              ->  Hash  (cost=594.11..594.11 rows=390 width=32) (actual time=0.431..0.432 rows=391 loops=1)
+                    Buckets: 1024  Batches: 1  Memory Usage: 33kB
+                    Buffers: shared hit=393
+                    ->  Bitmap Heap Scan on memberships m  (cost=7.31..594.11 rows=390 width=32) (actual time=0.063..0.384 rows=391 loops=1)
+                          Recheck Cond: (tenant_id = ANY ('{845d4916-c837-5286-187b-cc0ef49d231e}'::uuid[]))
+                          Heap Blocks: exact=391
+                          Buffers: shared hit=393
+                          ->  Bitmap Index Scan on memberships_tenant_role_idx  (cost=0.00..7.21 rows=390 width=0) (actual time=0.036..0.037 rows=391 loops=1)
+                                Index Cond: (tenant_id = ANY ('{845d4916-c837-5286-187b-cc0ef49d231e}'::uuid[]))
+                                Buffers: shared hit=2
+Planning:
+  Buffers: shared hit=12
+Planning Time: 0.154 ms
+Execution Time: 8.717 ms
+
+===== before / businesses / empty =====
+
+SELECT "public"."tenants"."id", "public"."tenants"."name", "public"."tenants"."slug", "public"."tenants"."status"::text, "public"."tenants"."created_at", "public"."tenants"."updated_at" FROM "public"."tenants" WHERE ("public"."tenants"."data_classification" = CAST($1::text AS "public"."QaDataClassification") AND "public"."tenants"."qa_purge_started_at" IS NULL AND "public"."tenants"."status" <> CAST($2::text AS "public"."TenantStatus") AND ("public"."tenants"."name" ILIKE ('%' || $3 || '%') OR "public"."tenants"."slug" ILIKE ('%' || $4 || '%'))) ORDER BY "public"."tenants"."id" ASC LIMIT $5 OFFSET $6
+Limit  (cost=5.61..5.62 rows=1 width=80) (actual time=0.083..0.084 rows=0 loops=1)
+  Buffers: shared hit=2
+  ->  Sort  (cost=5.61..5.62 rows=1 width=80) (actual time=0.083..0.083 rows=0 loops=1)
+        Sort Key: id
+        Sort Method: quicksort  Memory: 25kB
+        Buffers: shared hit=2
+        ->  Seq Scan on tenants  (cost=0.00..5.60 rows=1 width=80) (actual time=0.077..0.077 rows=0 loops=1)
+              Filter: ((qa_purge_started_at IS NULL) AND ((name ~~* '%missing%'::text) OR (slug ~~* '%missing%'::text)) AND (status <> ('archived'::cstring)::"TenantStatus") AND (data_classification = ('live'::cstring)::"QaDataClassification"))
+              Rows Removed by Filter: 120
+              Buffers: shared hit=2
+Planning Time: 0.107 ms
+Execution Time: 0.095 ms
+
+===== after / businesses / empty =====
+
+SELECT "public"."tenants"."id", "public"."tenants"."name", "public"."tenants"."slug", "public"."tenants"."status"::text, "public"."tenants"."created_at", "public"."tenants"."updated_at" FROM "public"."tenants" WHERE ("public"."tenants"."data_classification" = CAST($1::text AS "public"."QaDataClassification") AND "public"."tenants"."qa_purge_started_at" IS NULL AND "public"."tenants"."status" <> CAST($2::text AS "public"."TenantStatus") AND ("public"."tenants"."name" ILIKE ('%' || $3 || '%') OR "public"."tenants"."slug" ILIKE ('%' || $4 || '%'))) ORDER BY "public"."tenants"."id" ASC LIMIT $5 OFFSET $6
+Limit  (cost=5.61..5.62 rows=1 width=80) (actual time=0.091..0.091 rows=0 loops=1)
+  Buffers: shared hit=2
+  ->  Sort  (cost=5.61..5.62 rows=1 width=80) (actual time=0.090..0.090 rows=0 loops=1)
+        Sort Key: id
+        Sort Method: quicksort  Memory: 25kB
+        Buffers: shared hit=2
+        ->  Seq Scan on tenants  (cost=0.00..5.60 rows=1 width=80) (actual time=0.084..0.085 rows=0 loops=1)
+              Filter: ((qa_purge_started_at IS NULL) AND ((name ~~* '%missing%'::text) OR (slug ~~* '%missing%'::text)) AND (status <> ('archived'::cstring)::"TenantStatus") AND (data_classification = ('live'::cstring)::"QaDataClassification"))
+              Rows Removed by Filter: 120
+              Buffers: shared hit=2
+Planning Time: 0.105 ms
+Execution Time: 0.104 ms

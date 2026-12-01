@@ -26,6 +26,8 @@ model DashboardEvidenceUpload {
   uploader User?  @relation(fields: [uploaderUserId], references: [id], onDelete: SetNull)
 
   @@index([tenantId, status, createdAt], map: "dashboard_evidence_uploads_tenant_status_created_idx")
+  // The orphan sweeper searches pending uploads and unfinished deletes across tenants.
+  @@index([status, createdAt], map: "dashboard_evidence_uploads_sweep_idx", where: raw("(deleted_at IS NULL)"))
   @@index([uploaderUserId, createdAt], map: "dashboard_evidence_uploads_uploader_created_idx")
   @@index([tenantId, linkedEntityType, linkedEntityId], map: "dashboard_evidence_uploads_tenant_link_idx")
   @@map("dashboard_evidence_uploads")

@@ -1,0 +1,426 @@
+PostgreSQL 16.13. EXPLAIN (ANALYZE, BUFFERS) on the disposable project database.
+All identifiers and query parameters appearing below come from generated fixtures.
+
+===== before / 1 members =====
+
+SELECT "public"."contribution_plans"."id", "public"."contribution_plans"."member_id", "public"."contribution_plans"."starts_at" FROM "public"."contribution_plans" WHERE ("public"."contribution_plans"."starts_at" < $1 AND "public"."contribution_plans"."starts_at_go_live" = $2 AND "public"."contribution_plans"."tenant_id" = $3) OFFSET $4
+Bitmap Heap Scan on contribution_plans  (cost=9.67..343.50 rows=1 width=40) (actual time=0.011..0.011 rows=1 loops=1)
+  Recheck Cond: (tenant_id = '0ccdfde9-bbd9-7151-2c3d-4a751738c00b'::uuid)
+  Filter: (starts_at_go_live AND (starts_at < '2026-02-01 00:00:00+00'::timestamp with time zone))
+  Rows Removed by Filter: 1
+  Heap Blocks: exact=1
+  Buffers: shared hit=3
+  ->  Bitmap Index Scan on contribution_plans_tenant_member_idx  (cost=0.00..9.67 rows=184 width=0) (actual time=0.005..0.005 rows=2 loops=1)
+        Index Cond: (tenant_id = '0ccdfde9-bbd9-7151-2c3d-4a751738c00b'::uuid)
+        Buffers: shared hit=2
+Planning:
+  Buffers: shared hit=8
+Planning Time: 0.088 ms
+Execution Time: 0.026 ms
+
+SELECT "public"."contribution_plans"."id" FROM "public"."contribution_plans" WHERE ("public"."contribution_plans"."ends_at" = $1 AND "public"."contribution_plans"."id" <> $2 AND "public"."contribution_plans"."member_id" = $3 AND "public"."contribution_plans"."tenant_id" = $4) ORDER BY "public"."contribution_plans"."starts_at" DESC LIMIT $5 OFFSET $6
+Limit  (cost=8.32..8.33 rows=1 width=24) (actual time=0.014..0.014 rows=1 loops=1)
+  Buffers: shared hit=3
+  ->  Sort  (cost=8.32..8.33 rows=1 width=24) (actual time=0.013..0.013 rows=1 loops=1)
+        Sort Key: starts_at DESC
+        Sort Method: quicksort  Memory: 25kB
+        Buffers: shared hit=3
+        ->  Index Scan using contribution_plans_tenant_member_idx on contribution_plans  (cost=0.29..8.31 rows=1 width=24) (actual time=0.008..0.009 rows=1 loops=1)
+              Index Cond: ((tenant_id = '0ccdfde9-bbd9-7151-2c3d-4a751738c00b'::uuid) AND (member_id = '79f9ea4d-cadc-0900-52a1-d80d4085c5f3'::uuid))
+              Filter: ((id <> 'ebba6583-c491-be62-e271-b9766eb8f4eb'::uuid) AND (ends_at = '2026-01-01 00:00:00+00'::timestamp with time zone))
+              Rows Removed by Filter: 1
+              Buffers: shared hit=3
+Planning:
+  Buffers: shared hit=13
+Planning Time: 0.069 ms
+Execution Time: 0.028 ms
+
+UPDATE "public"."contribution_plans" SET "ends_at" = $1, "updated_at" = $2 WHERE ("public"."contribution_plans"."id" = $3 AND "public"."contribution_plans"."tenant_id" = $4) RETURNING "public"."contribution_plans"."id", "public"."contribution_plans"."tenant_id", "public"."contribution_plans"."member_id", "public"."contribution_plans"."name", "public"."contribution_plans"."amount", "public"."contribution_plans"."interval"::text, "public"."contribution_plans"."starts_at", "public"."contribution_plans"."ends_at", "public"."contribution_plans"."is_active", "public"."contribution_plans"."starts_at_go_live", "public"."contribution_plans"."created_at", "public"."contribution_plans"."updated_at"
+Update on contribution_plans  (cost=0.29..8.31 rows=1 width=22) (actual time=0.068..0.068 rows=1 loops=1)
+  Buffers: shared hit=10
+  ->  Index Scan using contribution_plans_pkey on contribution_plans  (cost=0.29..8.31 rows=1 width=22) (actual time=0.017..0.017 rows=1 loops=1)
+        Index Cond: (id = 'ecd386c0-70c8-913c-6500-b6f68a0b3968'::uuid)
+        Filter: (tenant_id = '0ccdfde9-bbd9-7151-2c3d-4a751738c00b'::uuid)
+        Buffers: shared hit=3
+Planning:
+  Buffers: shared hit=3
+Planning Time: 0.084 ms
+Execution Time: 0.091 ms
+
+UPDATE "public"."contribution_plans" SET "starts_at" = $1, "updated_at" = $2 WHERE ("public"."contribution_plans"."id" = $3 AND "public"."contribution_plans"."tenant_id" = $4) RETURNING "public"."contribution_plans"."id", "public"."contribution_plans"."tenant_id", "public"."contribution_plans"."member_id", "public"."contribution_plans"."name", "public"."contribution_plans"."amount", "public"."contribution_plans"."interval"::text, "public"."contribution_plans"."starts_at", "public"."contribution_plans"."ends_at", "public"."contribution_plans"."is_active", "public"."contribution_plans"."starts_at_go_live", "public"."contribution_plans"."created_at", "public"."contribution_plans"."updated_at"
+Update on contribution_plans  (cost=0.29..8.31 rows=1 width=22) (actual time=0.037..0.038 rows=1 loops=1)
+  Buffers: shared hit=6
+  ->  Index Scan using contribution_plans_pkey on contribution_plans  (cost=0.29..8.31 rows=1 width=22) (actual time=0.022..0.023 rows=1 loops=1)
+        Index Cond: (id = 'ebba6583-c491-be62-e271-b9766eb8f4eb'::uuid)
+        Filter: (tenant_id = '0ccdfde9-bbd9-7151-2c3d-4a751738c00b'::uuid)
+        Buffers: shared hit=3
+Planning Time: 0.045 ms
+Execution Time: 0.059 ms
+
+===== after / 1 members =====
+
+SELECT "public"."contribution_plans"."id", "public"."contribution_plans"."member_id", "public"."contribution_plans"."starts_at" FROM "public"."contribution_plans" WHERE ("public"."contribution_plans"."starts_at" < $1 AND "public"."contribution_plans"."starts_at_go_live" = $2 AND "public"."contribution_plans"."tenant_id" = $3) OFFSET $4
+Bitmap Heap Scan on contribution_plans  (cost=9.58..353.84 rows=2 width=40) (actual time=0.016..0.016 rows=1 loops=1)
+  Recheck Cond: (tenant_id = '0ccdfde9-bbd9-7151-2c3d-4a751738c00b'::uuid)
+  Filter: (starts_at_go_live AND (starts_at < '2026-02-01 00:00:00+00'::timestamp with time zone))
+  Rows Removed by Filter: 1
+  Heap Blocks: exact=1
+  Buffers: shared hit=3
+  ->  Bitmap Index Scan on contribution_plans_tenant_member_idx  (cost=0.00..9.58 rows=172 width=0) (actual time=0.004..0.004 rows=2 loops=1)
+        Index Cond: (tenant_id = '0ccdfde9-bbd9-7151-2c3d-4a751738c00b'::uuid)
+        Buffers: shared hit=2
+Planning:
+  Buffers: shared hit=8
+Planning Time: 0.092 ms
+Execution Time: 0.053 ms
+
+
+        SELECT previous.id
+        FROM jsonb_to_recordset($1::jsonb)
+          AS moved(id uuid, "memberId" uuid, "startsAt" timestamptz)
+        CROSS JOIN LATERAL (
+          SELECT p.id FROM contribution_plans p
+          WHERE p.tenant_id = $2::uuid
+            AND p.member_id = moved."memberId" AND p.ends_at = moved."startsAt"
+            AND p.id <> moved.id
+          ORDER BY p.starts_at DESC LIMIT 1
+        ) previous
+
+Nested Loop  (cost=8.32..835.75 rows=100 width=16) (actual time=0.049..0.050 rows=1 loops=1)
+  Buffers: shared hit=6
+  ->  Function Scan on jsonb_to_recordset moved  (cost=0.00..1.00 rows=100 width=40) (actual time=0.013..0.013 rows=1 loops=1)
+  ->  Limit  (cost=8.32..8.33 rows=1 width=24) (actual time=0.035..0.035 rows=1 loops=1)
+        Buffers: shared hit=6
+        ->  Sort  (cost=8.32..8.33 rows=1 width=24) (actual time=0.034..0.034 rows=1 loops=1)
+              Sort Key: p.starts_at DESC
+              Sort Method: quicksort  Memory: 25kB
+              Buffers: shared hit=6
+              ->  Index Scan using contribution_plans_tenant_member_idx on contribution_plans p  (cost=0.29..8.31 rows=1 width=24) (actual time=0.008..0.008 rows=1 loops=1)
+                    Index Cond: ((tenant_id = '0ccdfde9-bbd9-7151-2c3d-4a751738c00b'::uuid) AND (member_id = moved."memberId"))
+                    Filter: ((id <> moved.id) AND (ends_at = moved."startsAt"))
+                    Rows Removed by Filter: 1
+                    Buffers: shared hit=3
+Planning:
+  Buffers: shared hit=13
+Planning Time: 0.102 ms
+Execution Time: 0.098 ms
+
+UPDATE "public"."contribution_plans" SET "ends_at" = $1, "updated_at" = $2 WHERE ("public"."contribution_plans"."id" IN ($3) AND "public"."contribution_plans"."tenant_id" = $4)
+Update on contribution_plans  (cost=0.29..8.31 rows=0 width=0) (actual time=0.042..0.042 rows=0 loops=1)
+  Buffers: shared hit=6
+  ->  Index Scan using contribution_plans_pkey on contribution_plans  (cost=0.29..8.31 rows=1 width=22) (actual time=0.021..0.022 rows=1 loops=1)
+        Index Cond: (id = 'ecd386c0-70c8-913c-6500-b6f68a0b3968'::uuid)
+        Filter: (tenant_id = '0ccdfde9-bbd9-7151-2c3d-4a751738c00b'::uuid)
+        Buffers: shared hit=3
+Planning Time: 0.041 ms
+Execution Time: 0.054 ms
+
+UPDATE "public"."contribution_plans" SET "starts_at" = $1, "updated_at" = $2 WHERE ("public"."contribution_plans"."id" IN ($3) AND "public"."contribution_plans"."tenant_id" = $4)
+Update on contribution_plans  (cost=0.29..8.31 rows=0 width=0) (actual time=0.032..0.032 rows=0 loops=1)
+  Buffers: shared hit=6
+  ->  Index Scan using contribution_plans_pkey on contribution_plans  (cost=0.29..8.31 rows=1 width=22) (actual time=0.018..0.018 rows=1 loops=1)
+        Index Cond: (id = 'ebba6583-c491-be62-e271-b9766eb8f4eb'::uuid)
+        Filter: (tenant_id = '0ccdfde9-bbd9-7151-2c3d-4a751738c00b'::uuid)
+        Buffers: shared hit=3
+Planning Time: 0.049 ms
+Execution Time: 0.066 ms
+
+===== before / 25 members =====
+
+SELECT "public"."contribution_plans"."id", "public"."contribution_plans"."member_id", "public"."contribution_plans"."starts_at" FROM "public"."contribution_plans" WHERE ("public"."contribution_plans"."starts_at" < $1 AND "public"."contribution_plans"."starts_at_go_live" = $2 AND "public"."contribution_plans"."tenant_id" = $3) OFFSET $4
+Bitmap Heap Scan on contribution_plans  (cost=9.68..347.11 rows=1 width=40) (actual time=0.024..0.037 rows=25 loops=1)
+  Recheck Cond: (tenant_id = '8b479008-6bae-424f-0193-86fd4b22400b'::uuid)
+  Filter: (starts_at_go_live AND (starts_at < '2026-02-01 00:00:00+00'::timestamp with time zone))
+  Rows Removed by Filter: 25
+  Heap Blocks: exact=4
+  Buffers: shared hit=6
+  ->  Bitmap Index Scan on contribution_plans_tenant_member_idx  (cost=0.00..9.68 rows=186 width=0) (actual time=0.012..0.012 rows=50 loops=1)
+        Index Cond: (tenant_id = '8b479008-6bae-424f-0193-86fd4b22400b'::uuid)
+        Buffers: shared hit=2
+Planning Time: 0.041 ms
+Execution Time: 0.078 ms
+
+SELECT "public"."contribution_plans"."id" FROM "public"."contribution_plans" WHERE ("public"."contribution_plans"."ends_at" = $1 AND "public"."contribution_plans"."id" <> $2 AND "public"."contribution_plans"."member_id" = $3 AND "public"."contribution_plans"."tenant_id" = $4) ORDER BY "public"."contribution_plans"."starts_at" DESC LIMIT $5 OFFSET $6
+Limit  (cost=8.32..8.33 rows=1 width=24) (actual time=0.015..0.016 rows=1 loops=1)
+  Buffers: shared hit=3
+  ->  Sort  (cost=8.32..8.33 rows=1 width=24) (actual time=0.015..0.015 rows=1 loops=1)
+        Sort Key: starts_at DESC
+        Sort Method: quicksort  Memory: 25kB
+        Buffers: shared hit=3
+        ->  Index Scan using contribution_plans_tenant_member_idx on contribution_plans  (cost=0.29..8.31 rows=1 width=24) (actual time=0.008..0.009 rows=1 loops=1)
+              Index Cond: ((tenant_id = '8b479008-6bae-424f-0193-86fd4b22400b'::uuid) AND (member_id = '7294c48d-c56f-9df6-9e32-fe8b79394dcd'::uuid))
+              Filter: ((id <> '57393b42-3d15-9a91-d26f-e582c17ee6b7'::uuid) AND (ends_at = '2026-01-01 00:00:00+00'::timestamp with time zone))
+              Rows Removed by Filter: 1
+              Buffers: shared hit=3
+Planning Time: 0.036 ms
+Execution Time: 0.028 ms
+
+UPDATE "public"."contribution_plans" SET "ends_at" = $1, "updated_at" = $2 WHERE ("public"."contribution_plans"."id" = $3 AND "public"."contribution_plans"."tenant_id" = $4) RETURNING "public"."contribution_plans"."id", "public"."contribution_plans"."tenant_id", "public"."contribution_plans"."member_id", "public"."contribution_plans"."name", "public"."contribution_plans"."amount", "public"."contribution_plans"."interval"::text, "public"."contribution_plans"."starts_at", "public"."contribution_plans"."ends_at", "public"."contribution_plans"."is_active", "public"."contribution_plans"."starts_at_go_live", "public"."contribution_plans"."created_at", "public"."contribution_plans"."updated_at"
+Update on contribution_plans  (cost=0.29..8.31 rows=1 width=22) (actual time=0.026..0.027 rows=1 loops=1)
+  Buffers: shared hit=6
+  ->  Index Scan using contribution_plans_pkey on contribution_plans  (cost=0.29..8.31 rows=1 width=22) (actual time=0.011..0.011 rows=1 loops=1)
+        Index Cond: (id = '4b2538bd-a15a-565f-94a5-2a468cfc2b0e'::uuid)
+        Filter: (tenant_id = '8b479008-6bae-424f-0193-86fd4b22400b'::uuid)
+        Buffers: shared hit=3
+Planning Time: 0.037 ms
+Execution Time: 0.043 ms
+
+UPDATE "public"."contribution_plans" SET "starts_at" = $1, "updated_at" = $2 WHERE ("public"."contribution_plans"."id" = $3 AND "public"."contribution_plans"."tenant_id" = $4) RETURNING "public"."contribution_plans"."id", "public"."contribution_plans"."tenant_id", "public"."contribution_plans"."member_id", "public"."contribution_plans"."name", "public"."contribution_plans"."amount", "public"."contribution_plans"."interval"::text, "public"."contribution_plans"."starts_at", "public"."contribution_plans"."ends_at", "public"."contribution_plans"."is_active", "public"."contribution_plans"."starts_at_go_live", "public"."contribution_plans"."created_at", "public"."contribution_plans"."updated_at"
+Update on contribution_plans  (cost=0.29..8.31 rows=1 width=22) (actual time=0.017..0.018 rows=1 loops=1)
+  Buffers: shared hit=6
+  ->  Index Scan using contribution_plans_pkey on contribution_plans  (cost=0.29..8.31 rows=1 width=22) (actual time=0.009..0.009 rows=1 loops=1)
+        Index Cond: (id = '57393b42-3d15-9a91-d26f-e582c17ee6b7'::uuid)
+        Filter: (tenant_id = '8b479008-6bae-424f-0193-86fd4b22400b'::uuid)
+        Buffers: shared hit=3
+Planning Time: 0.036 ms
+Execution Time: 0.028 ms
+
+===== after / 25 members =====
+
+SELECT "public"."contribution_plans"."id", "public"."contribution_plans"."member_id", "public"."contribution_plans"."starts_at" FROM "public"."contribution_plans" WHERE ("public"."contribution_plans"."starts_at" < $1 AND "public"."contribution_plans"."starts_at_go_live" = $2 AND "public"."contribution_plans"."tenant_id" = $3) OFFSET $4
+Bitmap Heap Scan on contribution_plans  (cost=9.58..353.84 rows=2 width=40) (actual time=0.024..0.036 rows=25 loops=1)
+  Recheck Cond: (tenant_id = '8b479008-6bae-424f-0193-86fd4b22400b'::uuid)
+  Filter: (starts_at_go_live AND (starts_at < '2026-02-01 00:00:00+00'::timestamp with time zone))
+  Rows Removed by Filter: 25
+  Heap Blocks: exact=5
+  Buffers: shared hit=7
+  ->  Bitmap Index Scan on contribution_plans_tenant_member_idx  (cost=0.00..9.58 rows=172 width=0) (actual time=0.012..0.012 rows=50 loops=1)
+        Index Cond: (tenant_id = '8b479008-6bae-424f-0193-86fd4b22400b'::uuid)
+        Buffers: shared hit=2
+Planning Time: 0.037 ms
+Execution Time: 0.063 ms
+
+
+        SELECT previous.id
+        FROM jsonb_to_recordset($1::jsonb)
+          AS moved(id uuid, "memberId" uuid, "startsAt" timestamptz)
+        CROSS JOIN LATERAL (
+          SELECT p.id FROM contribution_plans p
+          WHERE p.tenant_id = $2::uuid
+            AND p.member_id = moved."memberId" AND p.ends_at = moved."startsAt"
+            AND p.id <> moved.id
+          ORDER BY p.starts_at DESC LIMIT 1
+        ) previous
+
+Nested Loop  (cost=8.32..835.75 rows=100 width=16) (actual time=0.068..0.205 rows=25 loops=1)
+  Buffers: shared hit=78
+  ->  Function Scan on jsonb_to_recordset moved  (cost=0.00..1.00 rows=100 width=40) (actual time=0.044..0.046 rows=25 loops=1)
+  ->  Limit  (cost=8.32..8.33 rows=1 width=24) (actual time=0.006..0.006 rows=1 loops=25)
+        Buffers: shared hit=78
+        ->  Sort  (cost=8.32..8.33 rows=1 width=24) (actual time=0.004..0.004 rows=1 loops=25)
+              Sort Key: p.starts_at DESC
+              Sort Method: quicksort  Memory: 25kB
+              Buffers: shared hit=78
+              ->  Index Scan using contribution_plans_tenant_member_idx on contribution_plans p  (cost=0.29..8.31 rows=1 width=24) (actual time=0.002..0.002 rows=1 loops=25)
+                    Index Cond: ((tenant_id = '8b479008-6bae-424f-0193-86fd4b22400b'::uuid) AND (member_id = moved."memberId"))
+                    Filter: ((id <> moved.id) AND (ends_at = moved."startsAt"))
+                    Rows Removed by Filter: 1
+                    Buffers: shared hit=78
+Planning Time: 0.071 ms
+Execution Time: 0.232 ms
+
+UPDATE "public"."contribution_plans" SET "ends_at" = $1, "updated_at" = $2 WHERE ("public"."contribution_plans"."id" IN ($3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27) AND "public"."contribution_plans"."tenant_id" = $28)
+Update on contribution_plans  (cost=109.27..113.28 rows=0 width=0) (actual time=0.205..0.206 rows=0 loops=1)
+  Buffers: shared hit=132
+  ->  Bitmap Heap Scan on contribution_plans  (cost=109.27..113.28 rows=1 width=22) (actual time=0.111..0.139 rows=25 loops=1)
+        Recheck Cond: ((tenant_id = '8b479008-6bae-424f-0193-86fd4b22400b'::uuid) AND (id = ANY ('{4b2538bd-a15a-565f-94a5-2a468cfc2b0e,cf00c7a5-11cd-563d-ca99-3aeb3aad0fe3,c2a43b0a-3768-05d9-7b2a-8c8225b6fba2,f520fcda-c329-c7ab-f41f-9ab7f78700c7,1124744f-b679-bae4-0240-c4ef9722d15a,f2f846ed-0b14-5110-4d1f-b3dc406ef27a,5f8b0add-ed8f-5bcc-7daa-c037d70638b7,945c5569-d015-2c05-f3a3-aac20f6f9cee,8a1c2b19-df87-6b89-c1fb-1e412656d1a6,a2c8c5a1-eb27-3bd7-5b93-7c4ca58b8adf,121ed716-32fa-b2f1-f64f-71c83947a3d8,5be85335-f835-d0c2-d4ca-e68caf7c5425,6c29581e-6461-75cb-db69-3b49209a36c2,fbb02a9e-2b6a-2d45-c06e-06fb0f01f150,9d5d78d0-9154-4206-1a9a-a99ed1b0875b,5233db8b-55e0-f66b-0f77-7f3a335baab5,3dea3f19-a4c7-72f9-3dba-1015195943e7,5aa52e5a-fb2f-4322-d82c-7159eb91de55,2c13caba-24d1-a661-d00c-c7ce164b212a,835b3a24-cdbd-aa68-7173-88c5f537403a,d695d72e-5bb7-d774-cc25-63b4c4250060,62c4ec53-8458-026a-5aaa-2c7d42287f69,da8894c2-b03b-7ded-babe-bdd10f79a1a5,95011a45-676d-ede5-aaab-2dcd18014000,21072a57-4e59-6c56-30f4-b293ccb1ba3f}'::uuid[])))
+        Heap Blocks: exact=5
+        Buffers: shared hit=57
+        ->  BitmapAnd  (cost=109.20..109.20 rows=1 width=0) (actual time=0.108..0.108 rows=0 loops=1)
+              Buffers: shared hit=52
+              ->  Bitmap Index Scan on contribution_plans_tenant_member_idx  (cost=0.00..9.58 rows=172 width=0) (actual time=0.007..0.008 rows=50 loops=1)
+                    Index Cond: (tenant_id = '8b479008-6bae-424f-0193-86fd4b22400b'::uuid)
+                    Buffers: shared hit=2
+              ->  Bitmap Index Scan on contribution_plans_pkey  (cost=0.00..99.38 rows=25 width=0) (actual time=0.096..0.096 rows=26 loops=1)
+                    Index Cond: (id = ANY ('{4b2538bd-a15a-565f-94a5-2a468cfc2b0e,cf00c7a5-11cd-563d-ca99-3aeb3aad0fe3,c2a43b0a-3768-05d9-7b2a-8c8225b6fba2,f520fcda-c329-c7ab-f41f-9ab7f78700c7,1124744f-b679-bae4-0240-c4ef9722d15a,f2f846ed-0b14-5110-4d1f-b3dc406ef27a,5f8b0add-ed8f-5bcc-7daa-c037d70638b7,945c5569-d015-2c05-f3a3-aac20f6f9cee,8a1c2b19-df87-6b89-c1fb-1e412656d1a6,a2c8c5a1-eb27-3bd7-5b93-7c4ca58b8adf,121ed716-32fa-b2f1-f64f-71c83947a3d8,5be85335-f835-d0c2-d4ca-e68caf7c5425,6c29581e-6461-75cb-db69-3b49209a36c2,fbb02a9e-2b6a-2d45-c06e-06fb0f01f150,9d5d78d0-9154-4206-1a9a-a99ed1b0875b,5233db8b-55e0-f66b-0f77-7f3a335baab5,3dea3f19-a4c7-72f9-3dba-1015195943e7,5aa52e5a-fb2f-4322-d82c-7159eb91de55,2c13caba-24d1-a661-d00c-c7ce164b212a,835b3a24-cdbd-aa68-7173-88c5f537403a,d695d72e-5bb7-d774-cc25-63b4c4250060,62c4ec53-8458-026a-5aaa-2c7d42287f69,da8894c2-b03b-7ded-babe-bdd10f79a1a5,95011a45-676d-ede5-aaab-2dcd18014000,21072a57-4e59-6c56-30f4-b293ccb1ba3f}'::uuid[]))
+                    Buffers: shared hit=50
+Planning:
+  Buffers: shared hit=3
+Planning Time: 0.071 ms
+Execution Time: 0.271 ms
+
+UPDATE "public"."contribution_plans" SET "starts_at" = $1, "updated_at" = $2 WHERE ("public"."contribution_plans"."id" IN ($3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27) AND "public"."contribution_plans"."tenant_id" = $28)
+Update on contribution_plans  (cost=109.27..113.28 rows=0 width=0) (actual time=0.164..0.165 rows=0 loops=1)
+  Buffers: shared hit=132
+  ->  Bitmap Heap Scan on contribution_plans  (cost=109.27..113.28 rows=1 width=22) (actual time=0.112..0.118 rows=25 loops=1)
+        Recheck Cond: ((tenant_id = '8b479008-6bae-424f-0193-86fd4b22400b'::uuid) AND (id = ANY ('{57393b42-3d15-9a91-d26f-e582c17ee6b7,ec50c056-57c5-7815-daf9-90cd8375a14d,c8a2b804-0810-abab-85de-6d37a0158dea,dde4b058-170b-9a00-bcc3-5d1e64856d69,c22e8359-7b7d-6632-cdeb-e2d039b19d01,a33d8131-abda-96df-a0b8-375c15ad8de0,74a658e7-82b7-75e3-4b97-a211c12f0dc2,5b5c9d59-68ca-edb7-8d46-a7d5197c7752,7632cd6e-2074-9bec-a3d2-91d7dcb56ac9,b4a2d1c9-2ee7-80e7-1886-042d849470ff,83797952-e243-46c1-ee38-674c4b1e92c6,ab7c72ba-a096-0daf-f1cb-6e5b8f6e1bcf,629b258d-8e2b-2af5-e423-1678bb2afc09,ab530a66-7c99-8b7c-2cc3-6bf32c8cd7f9,fb667171-51a2-f893-957c-a48d4cd6d7a4,9ccd093c-8ce5-8278-ec46-37b61b4f5202,662f32ed-7a55-d959-88ef-d961d4136f81,e8778a7c-e45a-0d64-7403-070e1ae0e404,b2ec7cf8-a6d9-7c1c-2ca4-17b8bdd910df,7b767ba6-2f25-29cb-94d7-8b0550eabb8e,ae7caf5b-41f7-ebff-2e8a-3162087f19bf,3adad69e-6c4e-e1a0-a69e-5eda8551e27e,e3867864-37a9-f87e-8174-0351c6bcbdcd,c42b700b-d1ae-c88b-3d1c-94174547353c,6ca430bf-6a21-d0ce-4f1a-1dd13369ebe1}'::uuid[])))
+        Heap Blocks: exact=5
+        Buffers: shared hit=57
+        ->  BitmapAnd  (cost=109.20..109.20 rows=1 width=0) (actual time=0.109..0.109 rows=0 loops=1)
+              Buffers: shared hit=52
+              ->  Bitmap Index Scan on contribution_plans_tenant_member_idx  (cost=0.00..9.58 rows=172 width=0) (actual time=0.027..0.027 rows=50 loops=1)
+                    Index Cond: (tenant_id = '8b479008-6bae-424f-0193-86fd4b22400b'::uuid)
+                    Buffers: shared hit=2
+              ->  Bitmap Index Scan on contribution_plans_pkey  (cost=0.00..99.38 rows=25 width=0) (actual time=0.074..0.074 rows=26 loops=1)
+                    Index Cond: (id = ANY ('{57393b42-3d15-9a91-d26f-e582c17ee6b7,ec50c056-57c5-7815-daf9-90cd8375a14d,c8a2b804-0810-abab-85de-6d37a0158dea,dde4b058-170b-9a00-bcc3-5d1e64856d69,c22e8359-7b7d-6632-cdeb-e2d039b19d01,a33d8131-abda-96df-a0b8-375c15ad8de0,74a658e7-82b7-75e3-4b97-a211c12f0dc2,5b5c9d59-68ca-edb7-8d46-a7d5197c7752,7632cd6e-2074-9bec-a3d2-91d7dcb56ac9,b4a2d1c9-2ee7-80e7-1886-042d849470ff,83797952-e243-46c1-ee38-674c4b1e92c6,ab7c72ba-a096-0daf-f1cb-6e5b8f6e1bcf,629b258d-8e2b-2af5-e423-1678bb2afc09,ab530a66-7c99-8b7c-2cc3-6bf32c8cd7f9,fb667171-51a2-f893-957c-a48d4cd6d7a4,9ccd093c-8ce5-8278-ec46-37b61b4f5202,662f32ed-7a55-d959-88ef-d961d4136f81,e8778a7c-e45a-0d64-7403-070e1ae0e404,b2ec7cf8-a6d9-7c1c-2ca4-17b8bdd910df,7b767ba6-2f25-29cb-94d7-8b0550eabb8e,ae7caf5b-41f7-ebff-2e8a-3162087f19bf,3adad69e-6c4e-e1a0-a69e-5eda8551e27e,e3867864-37a9-f87e-8174-0351c6bcbdcd,c42b700b-d1ae-c88b-3d1c-94174547353c,6ca430bf-6a21-d0ce-4f1a-1dd13369ebe1}'::uuid[]))
+                    Buffers: shared hit=50
+Planning Time: 0.047 ms
+Execution Time: 0.195 ms
+
+===== before / 250 members =====
+
+SELECT "public"."contribution_plans"."id", "public"."contribution_plans"."member_id", "public"."contribution_plans"."starts_at" FROM "public"."contribution_plans" WHERE ("public"."contribution_plans"."starts_at" < $1 AND "public"."contribution_plans"."starts_at_go_live" = $2 AND "public"."contribution_plans"."tenant_id" = $3) OFFSET $4
+Bitmap Heap Scan on contribution_plans  (cost=24.04..527.84 rows=6 width=40) (actual time=0.037..0.177 rows=250 loops=1)
+  Recheck Cond: (tenant_id = '5d268b99-b55e-efc2-c8b8-7c704088a2d5'::uuid)
+  Filter: (starts_at_go_live AND (starts_at < '2026-02-01 00:00:00+00'::timestamp with time zone))
+  Rows Removed by Filter: 250
+  Heap Blocks: exact=52
+  Buffers: shared hit=57
+  ->  Bitmap Index Scan on contribution_plans_tenant_member_idx  (cost=0.00..24.04 rows=500 width=0) (actual time=0.029..0.029 rows=1883 loops=1)
+        Index Cond: (tenant_id = '5d268b99-b55e-efc2-c8b8-7c704088a2d5'::uuid)
+        Buffers: shared hit=5
+Planning:
+  Buffers: shared hit=10
+Planning Time: 0.121 ms
+Execution Time: 0.197 ms
+
+SELECT "public"."contribution_plans"."id" FROM "public"."contribution_plans" WHERE ("public"."contribution_plans"."ends_at" = $1 AND "public"."contribution_plans"."id" <> $2 AND "public"."contribution_plans"."member_id" = $3 AND "public"."contribution_plans"."tenant_id" = $4) ORDER BY "public"."contribution_plans"."starts_at" DESC LIMIT $5 OFFSET $6
+Limit  (cost=8.32..8.33 rows=1 width=24) (actual time=0.017..0.017 rows=1 loops=1)
+  Buffers: shared hit=6
+  ->  Sort  (cost=8.32..8.33 rows=1 width=24) (actual time=0.016..0.016 rows=1 loops=1)
+        Sort Key: starts_at DESC
+        Sort Method: quicksort  Memory: 25kB
+        Buffers: shared hit=6
+        ->  Index Scan using contribution_plans_tenant_member_idx on contribution_plans  (cost=0.29..8.31 rows=1 width=24) (actual time=0.009..0.010 rows=1 loops=1)
+              Index Cond: ((tenant_id = '5d268b99-b55e-efc2-c8b8-7c704088a2d5'::uuid) AND (member_id = '368460b9-113e-204c-9a94-8bcf8be8a7c1'::uuid))
+              Filter: ((id <> '16a7881a-f544-42a4-a055-cc8742bf0583'::uuid) AND (ends_at = '2026-01-01 00:00:00+00'::timestamp with time zone))
+              Rows Removed by Filter: 1
+              Buffers: shared hit=6
+Planning Time: 0.031 ms
+Execution Time: 0.029 ms
+
+UPDATE "public"."contribution_plans" SET "ends_at" = $1, "updated_at" = $2 WHERE ("public"."contribution_plans"."id" = $3 AND "public"."contribution_plans"."tenant_id" = $4) RETURNING "public"."contribution_plans"."id", "public"."contribution_plans"."tenant_id", "public"."contribution_plans"."member_id", "public"."contribution_plans"."name", "public"."contribution_plans"."amount", "public"."contribution_plans"."interval"::text, "public"."contribution_plans"."starts_at", "public"."contribution_plans"."ends_at", "public"."contribution_plans"."is_active", "public"."contribution_plans"."starts_at_go_live", "public"."contribution_plans"."created_at", "public"."contribution_plans"."updated_at"
+Update on contribution_plans  (cost=0.29..8.31 rows=1 width=22) (actual time=0.045..0.046 rows=1 loops=1)
+  Buffers: shared hit=6
+  ->  Index Scan using contribution_plans_pkey on contribution_plans  (cost=0.29..8.31 rows=1 width=22) (actual time=0.014..0.015 rows=1 loops=1)
+        Index Cond: (id = 'd78dd6de-60f7-6d64-f2a6-b70161f4d16b'::uuid)
+        Filter: (tenant_id = '5d268b99-b55e-efc2-c8b8-7c704088a2d5'::uuid)
+        Buffers: shared hit=3
+Planning Time: 0.049 ms
+Execution Time: 0.060 ms
+
+UPDATE "public"."contribution_plans" SET "starts_at" = $1, "updated_at" = $2 WHERE ("public"."contribution_plans"."id" = $3 AND "public"."contribution_plans"."tenant_id" = $4) RETURNING "public"."contribution_plans"."id", "public"."contribution_plans"."tenant_id", "public"."contribution_plans"."member_id", "public"."contribution_plans"."name", "public"."contribution_plans"."amount", "public"."contribution_plans"."interval"::text, "public"."contribution_plans"."starts_at", "public"."contribution_plans"."ends_at", "public"."contribution_plans"."is_active", "public"."contribution_plans"."starts_at_go_live", "public"."contribution_plans"."created_at", "public"."contribution_plans"."updated_at"
+Update on contribution_plans  (cost=0.29..8.31 rows=1 width=22) (actual time=0.022..0.023 rows=1 loops=1)
+  Buffers: shared hit=6
+  ->  Index Scan using contribution_plans_pkey on contribution_plans  (cost=0.29..8.31 rows=1 width=22) (actual time=0.009..0.009 rows=1 loops=1)
+        Index Cond: (id = '16a7881a-f544-42a4-a055-cc8742bf0583'::uuid)
+        Filter: (tenant_id = '5d268b99-b55e-efc2-c8b8-7c704088a2d5'::uuid)
+        Buffers: shared hit=3
+Planning Time: 0.024 ms
+Execution Time: 0.035 ms
+
+===== after / 250 members =====
+
+SELECT "public"."contribution_plans"."id", "public"."contribution_plans"."member_id", "public"."contribution_plans"."starts_at" FROM "public"."contribution_plans" WHERE ("public"."contribution_plans"."starts_at" < $1 AND "public"."contribution_plans"."starts_at_go_live" = $2 AND "public"."contribution_plans"."tenant_id" = $3) OFFSET $4
+Bitmap Heap Scan on contribution_plans  (cost=24.26..558.42 rows=7 width=40) (actual time=0.053..0.206 rows=250 loops=1)
+  Recheck Cond: (tenant_id = '5d268b99-b55e-efc2-c8b8-7c704088a2d5'::uuid)
+  Filter: (starts_at_go_live AND (starts_at < '2026-02-01 00:00:00+00'::timestamp with time zone))
+  Rows Removed by Filter: 250
+  Heap Blocks: exact=84
+  Buffers: shared hit=89
+  ->  Bitmap Index Scan on contribution_plans_tenant_member_idx  (cost=0.00..24.26 rows=530 width=0) (actual time=0.041..0.041 rows=1988 loops=1)
+        Index Cond: (tenant_id = '5d268b99-b55e-efc2-c8b8-7c704088a2d5'::uuid)
+        Buffers: shared hit=5
+Planning Time: 0.045 ms
+Execution Time: 0.241 ms
+
+
+        SELECT previous.id
+        FROM jsonb_to_recordset($1::jsonb)
+          AS moved(id uuid, "memberId" uuid, "startsAt" timestamptz)
+        CROSS JOIN LATERAL (
+          SELECT p.id FROM contribution_plans p
+          WHERE p.tenant_id = $2::uuid
+            AND p.member_id = moved."memberId" AND p.ends_at = moved."startsAt"
+            AND p.id <> moved.id
+          ORDER BY p.starts_at DESC LIMIT 1
+        ) previous
+
+Nested Loop  (cost=8.32..835.75 rows=100 width=16) (actual time=0.185..0.715 rows=100 loops=1)
+  Buffers: shared hit=434
+  ->  Function Scan on jsonb_to_recordset moved  (cost=0.00..1.00 rows=100 width=40) (actual time=0.143..0.152 rows=100 loops=1)
+  ->  Limit  (cost=8.32..8.33 rows=1 width=24) (actual time=0.005..0.005 rows=1 loops=100)
+        Buffers: shared hit=434
+        ->  Sort  (cost=8.32..8.33 rows=1 width=24) (actual time=0.004..0.004 rows=1 loops=100)
+              Sort Key: p.starts_at DESC
+              Sort Method: quicksort  Memory: 25kB
+              Buffers: shared hit=434
+              ->  Index Scan using contribution_plans_tenant_member_idx on contribution_plans p  (cost=0.29..8.31 rows=1 width=24) (actual time=0.002..0.002 rows=1 loops=100)
+                    Index Cond: ((tenant_id = '5d268b99-b55e-efc2-c8b8-7c704088a2d5'::uuid) AND (member_id = moved."memberId"))
+                    Filter: ((id <> moved.id) AND (ends_at = moved."startsAt"))
+                    Rows Removed by Filter: 1
+                    Buffers: shared hit=434
+Planning Time: 0.087 ms
+Execution Time: 0.740 ms
+
+UPDATE "public"."contribution_plans" SET "ends_at" = $1, "updated_at" = $2 WHERE ("public"."contribution_plans"."id" IN ($3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28,$29,$30,$31,$32,$33,$34,$35,$36,$37,$38,$39,$40,$41,$42,$43,$44,$45,$46,$47,$48,$49,$50,$51,$52,$53,$54,$55,$56,$57,$58,$59,$60,$61,$62,$63,$64,$65,$66,$67,$68,$69,$70,$71,$72,$73,$74,$75,$76,$77,$78,$79,$80,$81,$82,$83,$84,$85,$86,$87,$88,$89,$90,$91,$92,$93,$94,$95,$96,$97,$98,$99,$100,$101,$102) AND "public"."contribution_plans"."tenant_id" = $103)
+Update on contribution_plans  (cost=350.26..357.92 rows=0 width=0) (actual time=0.367..0.367 rows=0 loops=1)
+  Buffers: shared hit=525
+  ->  Bitmap Heap Scan on contribution_plans  (cost=350.26..357.92 rows=2 width=22) (actual time=0.199..0.221 rows=100 loops=1)
+        Recheck Cond: ((tenant_id = '5d268b99-b55e-efc2-c8b8-7c704088a2d5'::uuid) AND (id = ANY ('{d78dd6de-60f7-6d64-f2a6-b70161f4d16b,5dfc5484-4a21-95a0-5430-c2a86de96d80,89e34c8c-257e-aa78-dc90-51e08260f826,8b26b748-1b8a-116e-3f2d-57853407a3e9,308facbf-5ef4-3fca-19a4-cc88ba47fdf1,aafed38d-2c0f-dbdc-c5a2-d37fce8158db,9398a9de-0e48-777c-95f7-254825aa5fdd,ea067d2d-9868-962f-5ec7-f50abe4453e4,901f6ca6-796c-494f-b3d3-89e998f4f086,72fb21a7-1ffd-7874-6b6b-a2bb5eb734ba,8390be48-6345-0a5e-dd1f-104b2cb3c0a5,74d20640-c0dc-3ca3-299b-2634bc9a84fb,7f561c7b-5fee-2ceb-a68b-9fadec7d7dd8,fda4083e-7cd9-a3be-b908-74b73517fdd1,b4810951-1378-d2d5-d486-48a06263a00e,c730962a-7024-4e09-37c0-3c33e75a752e,c8aeab9d-6d55-9e80-4bcd-31d971d948c8,4ebe074a-8f66-073d-2ee1-cda0452f6d27,5d61a194-34b6-c8b3-7341-4badd76eba55,92865315-7900-037c-625c-7f331f779aed,3353a9d2-fc44-81a4-00e1-37da22ffa851,b75252dd-e630-844f-4163-fa0f594a23a9,ab0c84e5-48d1-a894-958b-31fea83ef4b6,04e949cd-cdb8-5648-0987-6a14db6723a7,ecc9086d-1dcf-c67d-2fd6-9814427b3c0a,e0466e39-f927-7d0f-2960-8d3ed53d5eef,0249d5c2-a9a6-8f6b-d850-a8ca3082f43d,6138e3d2-68ca-7855-8448-2439d8bab13e,6d3763e9-325e-f73c-5b4e-31b5a443589e,2df40693-991e-717f-3e0b-310f7d185094,401b9ba4-9fd7-bdb2-bff9-cae3194167f4,c79963c8-7edc-0720-dd35-5386a9056c39,8193c034-c501-9551-98da-d8cb7da451e3,611c95e0-d37b-0833-3c6b-ac267e285fea,392df0c8-39f1-0227-7c7a-8bbb3306f8ef,3d97db9b-4ce3-ef25-c4fd-e4924eaea335,8b4a966b-488d-7543-17a3-3c88769b06ce,bc670c9a-44ee-755a-0bc5-873347ec04ba,cce51fcf-bedd-d76f-361c-4e939e5f7607,f61b503e-4ba5-8b9a-6ca2-afb1f678d6f4,e9b3143d-0985-d254-18bd-18d8a0fc6f1d,f0173cbb-df42-ac10-00fd-5313d5c75902,f41a4e72-2e4a-2ee5-10ad-cf0451cd3f5f,55134c6d-600b-86c4-3482-ef72c1c4ce25,d6dd8dc9-c629-66f2-2545-e24ba6f54f79,ac45cb1e-50db-cd11-9289-97d6a7882be5,fa8d6d18-3f11-7f6f-3343-8275931d46cb,c0294f01-ec2f-3a82-bfc2-601fc891fd9f,0525d8e0-fa31-129b-17c8-4c79d87424c9,fbd2a78a-6410-afff-461f-c8c9ca34908c,3980ed38-706c-71d0-c58e-9b62a835b6e3,83744481-7715-1749-5f64-25d28590c201,72b90481-e9b6-a2aa-e79c-173ba6dd13d0,312431ac-2752-0a13-f467-65150df3f337,04be7049-8956-38e9-cc8d-91b01bea9fe0,2a64fd4b-0222-0ba5-0c39-3b21d08f889b,d2392eb3-e870-e0df-24dd-86bf91d20bb2,1771c2b0-2cbf-18a3-5946-e24ea5563473,e94c3bbf-a6bc-7465-d4e8-060146a8045e,46cc8a05-9414-aff5-443a-605777a5ad1f,470d44a0-0a30-bbd0-c78c-048538b7491e,bc5754a8-3469-9b11-d5b2-c71a57fd1cc0,6ac11791-9d8d-dd24-6859-841203cf89fd,d10b62de-a10e-26c0-eaef-4cc96a9464b0,5051144d-1cfe-1327-3bc3-a1eee938bfe3,9ca0c457-7fe5-4125-625a-2ac86e701fcc,b9f9fb40-7f20-3f09-7f94-b376e42fa017,a418488d-2699-c41a-e46d-56436bb84468,1eb8ffbf-7c64-38bf-44f6-c23bc065e15c,a2e96cf5-d8ae-948e-1f67-03cfb6965830,6ad620e7-1f1c-6a4e-8740-825051a7dda4,dc31ad6d-644e-0254-e841-5d34e59c4119,d5379892-2c6c-13c1-9d91-05130298da1f,2cb8fc25-5585-3cdb-02f6-71f08f678988,085a20bf-acf6-e8b8-ab9e-af87ea861219,49097e08-33dd-ec89-18eb-3da67c70bf43,5d7d54b7-d4f8-c2cc-f97f-a691c5e74f5c,8a2eb5df-2a7a-e28f-6351-e042616f564b,91547f02-4c30-6908-3eae-aaed158de380,54abd4b5-6893-df33-7f43-c9359b81b863,4dc9af5f-3141-66c5-9592-a3974ec520f5,8fd1a7bb-1e49-4397-482d-e3c961b69856,99b5965e-8be0-d03d-059d-ee8db4999f01,3652c9c6-c0ed-8eb5-64ba-d2518bc90a02,efd5db39-a767-f626-8ef4-ff6814ba12d8,42282213-d2b7-3d8b-6d0c-9fb1fc6f9b94,9a653108-766f-4858-a09f-b8eae84e58ef,42c980be-b598-9106-fc5f-788137d9f4b2,5578d31c-e014-a93e-5898-abae9645bc4f,8a26f410-0ef9-e0a4-7d16-72752f94cdf6,80e610f7-cc1d-1c14-e839-16bd0c132e71,1eb37050-94f0-8a97-b8e3-f7208e4f96c7,be128b4a-535d-c8a6-9df6-280f0423fa1f,117defe1-1f9f-0e24-2bf1-bfdff0aeeeb5,b6fec046-df28-7beb-b2ce-50e290b1348a,be4fcb44-d78b-0a1e-6415-161936316d02,e289ac8e-da33-61c5-7cc6-8236bc7eb8ae,23bf0d6f-4f0f-e205-6422-28976c6c7170,dea0ed09-2e81-0457-2d67-e006361d948f,b893c2b6-6dba-f82a-1057-e32e3562e954}'::uuid[])))
+        Heap Blocks: exact=20
+        Buffers: shared hit=225
+        ->  BitmapAnd  (cost=350.01..350.01 rows=2 width=0) (actual time=0.194..0.194 rows=0 loops=1)
+              Buffers: shared hit=205
+              ->  Bitmap Index Scan on contribution_plans_tenant_member_idx  (cost=0.00..24.26 rows=530 width=0) (actual time=0.038..0.038 rows=1988 loops=1)
+                    Index Cond: (tenant_id = '5d268b99-b55e-efc2-c8b8-7c704088a2d5'::uuid)
+                    Buffers: shared hit=5
+              ->  Bitmap Index Scan on contribution_plans_pkey  (cost=0.00..325.50 rows=100 width=0) (actual time=0.150..0.150 rows=123 loops=1)
+                    Index Cond: (id = ANY ('{d78dd6de-60f7-6d64-f2a6-b70161f4d16b,5dfc5484-4a21-95a0-5430-c2a86de96d80,89e34c8c-257e-aa78-dc90-51e08260f826,8b26b748-1b8a-116e-3f2d-57853407a3e9,308facbf-5ef4-3fca-19a4-cc88ba47fdf1,aafed38d-2c0f-dbdc-c5a2-d37fce8158db,9398a9de-0e48-777c-95f7-254825aa5fdd,ea067d2d-9868-962f-5ec7-f50abe4453e4,901f6ca6-796c-494f-b3d3-89e998f4f086,72fb21a7-1ffd-7874-6b6b-a2bb5eb734ba,8390be48-6345-0a5e-dd1f-104b2cb3c0a5,74d20640-c0dc-3ca3-299b-2634bc9a84fb,7f561c7b-5fee-2ceb-a68b-9fadec7d7dd8,fda4083e-7cd9-a3be-b908-74b73517fdd1,b4810951-1378-d2d5-d486-48a06263a00e,c730962a-7024-4e09-37c0-3c33e75a752e,c8aeab9d-6d55-9e80-4bcd-31d971d948c8,4ebe074a-8f66-073d-2ee1-cda0452f6d27,5d61a194-34b6-c8b3-7341-4badd76eba55,92865315-7900-037c-625c-7f331f779aed,3353a9d2-fc44-81a4-00e1-37da22ffa851,b75252dd-e630-844f-4163-fa0f594a23a9,ab0c84e5-48d1-a894-958b-31fea83ef4b6,04e949cd-cdb8-5648-0987-6a14db6723a7,ecc9086d-1dcf-c67d-2fd6-9814427b3c0a,e0466e39-f927-7d0f-2960-8d3ed53d5eef,0249d5c2-a9a6-8f6b-d850-a8ca3082f43d,6138e3d2-68ca-7855-8448-2439d8bab13e,6d3763e9-325e-f73c-5b4e-31b5a443589e,2df40693-991e-717f-3e0b-310f7d185094,401b9ba4-9fd7-bdb2-bff9-cae3194167f4,c79963c8-7edc-0720-dd35-5386a9056c39,8193c034-c501-9551-98da-d8cb7da451e3,611c95e0-d37b-0833-3c6b-ac267e285fea,392df0c8-39f1-0227-7c7a-8bbb3306f8ef,3d97db9b-4ce3-ef25-c4fd-e4924eaea335,8b4a966b-488d-7543-17a3-3c88769b06ce,bc670c9a-44ee-755a-0bc5-873347ec04ba,cce51fcf-bedd-d76f-361c-4e939e5f7607,f61b503e-4ba5-8b9a-6ca2-afb1f678d6f4,e9b3143d-0985-d254-18bd-18d8a0fc6f1d,f0173cbb-df42-ac10-00fd-5313d5c75902,f41a4e72-2e4a-2ee5-10ad-cf0451cd3f5f,55134c6d-600b-86c4-3482-ef72c1c4ce25,d6dd8dc9-c629-66f2-2545-e24ba6f54f79,ac45cb1e-50db-cd11-9289-97d6a7882be5,fa8d6d18-3f11-7f6f-3343-8275931d46cb,c0294f01-ec2f-3a82-bfc2-601fc891fd9f,0525d8e0-fa31-129b-17c8-4c79d87424c9,fbd2a78a-6410-afff-461f-c8c9ca34908c,3980ed38-706c-71d0-c58e-9b62a835b6e3,83744481-7715-1749-5f64-25d28590c201,72b90481-e9b6-a2aa-e79c-173ba6dd13d0,312431ac-2752-0a13-f467-65150df3f337,04be7049-8956-38e9-cc8d-91b01bea9fe0,2a64fd4b-0222-0ba5-0c39-3b21d08f889b,d2392eb3-e870-e0df-24dd-86bf91d20bb2,1771c2b0-2cbf-18a3-5946-e24ea5563473,e94c3bbf-a6bc-7465-d4e8-060146a8045e,46cc8a05-9414-aff5-443a-605777a5ad1f,470d44a0-0a30-bbd0-c78c-048538b7491e,bc5754a8-3469-9b11-d5b2-c71a57fd1cc0,6ac11791-9d8d-dd24-6859-841203cf89fd,d10b62de-a10e-26c0-eaef-4cc96a9464b0,5051144d-1cfe-1327-3bc3-a1eee938bfe3,9ca0c457-7fe5-4125-625a-2ac86e701fcc,b9f9fb40-7f20-3f09-7f94-b376e42fa017,a418488d-2699-c41a-e46d-56436bb84468,1eb8ffbf-7c64-38bf-44f6-c23bc065e15c,a2e96cf5-d8ae-948e-1f67-03cfb6965830,6ad620e7-1f1c-6a4e-8740-825051a7dda4,dc31ad6d-644e-0254-e841-5d34e59c4119,d5379892-2c6c-13c1-9d91-05130298da1f,2cb8fc25-5585-3cdb-02f6-71f08f678988,085a20bf-acf6-e8b8-ab9e-af87ea861219,49097e08-33dd-ec89-18eb-3da67c70bf43,5d7d54b7-d4f8-c2cc-f97f-a691c5e74f5c,8a2eb5df-2a7a-e28f-6351-e042616f564b,91547f02-4c30-6908-3eae-aaed158de380,54abd4b5-6893-df33-7f43-c9359b81b863,4dc9af5f-3141-66c5-9592-a3974ec520f5,8fd1a7bb-1e49-4397-482d-e3c961b69856,99b5965e-8be0-d03d-059d-ee8db4999f01,3652c9c6-c0ed-8eb5-64ba-d2518bc90a02,efd5db39-a767-f626-8ef4-ff6814ba12d8,42282213-d2b7-3d8b-6d0c-9fb1fc6f9b94,9a653108-766f-4858-a09f-b8eae84e58ef,42c980be-b598-9106-fc5f-788137d9f4b2,5578d31c-e014-a93e-5898-abae9645bc4f,8a26f410-0ef9-e0a4-7d16-72752f94cdf6,80e610f7-cc1d-1c14-e839-16bd0c132e71,1eb37050-94f0-8a97-b8e3-f7208e4f96c7,be128b4a-535d-c8a6-9df6-280f0423fa1f,117defe1-1f9f-0e24-2bf1-bfdff0aeeeb5,b6fec046-df28-7beb-b2ce-50e290b1348a,be4fcb44-d78b-0a1e-6415-161936316d02,e289ac8e-da33-61c5-7cc6-8236bc7eb8ae,23bf0d6f-4f0f-e205-6422-28976c6c7170,dea0ed09-2e81-0457-2d67-e006361d948f,b893c2b6-6dba-f82a-1057-e32e3562e954}'::uuid[]))
+                    Buffers: shared hit=200
+Planning Time: 0.087 ms
+Execution Time: 0.410 ms
+
+UPDATE "public"."contribution_plans" SET "starts_at" = $1, "updated_at" = $2 WHERE ("public"."contribution_plans"."id" IN ($3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28,$29,$30,$31,$32,$33,$34,$35,$36,$37,$38,$39,$40,$41,$42,$43,$44,$45,$46,$47,$48,$49,$50,$51,$52,$53,$54,$55,$56,$57,$58,$59,$60,$61,$62,$63,$64,$65,$66,$67,$68,$69,$70,$71,$72,$73,$74,$75,$76,$77,$78,$79,$80,$81,$82,$83,$84,$85,$86,$87,$88,$89,$90,$91,$92,$93,$94,$95,$96,$97,$98,$99,$100,$101,$102) AND "public"."contribution_plans"."tenant_id" = $103)
+Update on contribution_plans  (cost=350.26..357.92 rows=0 width=0) (actual time=0.391..0.392 rows=0 loops=1)
+  Buffers: shared hit=522
+  ->  Bitmap Heap Scan on contribution_plans  (cost=350.26..357.92 rows=2 width=22) (actual time=0.202..0.225 rows=100 loops=1)
+        Recheck Cond: ((tenant_id = '5d268b99-b55e-efc2-c8b8-7c704088a2d5'::uuid) AND (id = ANY ('{16a7881a-f544-42a4-a055-cc8742bf0583,d0390b0b-d0f6-8017-99bd-02c27c7c8452,81a82518-4962-66a2-e760-1007e9266463,f1ab311e-c85f-c301-6304-2de72ae66de7,e8c4e8a8-b036-9d6d-c195-18f6f26101ee,79b1e60d-6668-5e0a-d1b1-11429b383477,0cfd140e-b8b4-6c3e-361a-f6202937ca84,4f3608ba-2fde-1a9b-5dfd-90746b1b800f,0eb9d312-2583-58b2-34f1-3a8f019c94c6,764b077c-dd68-37c2-8858-451dcedc6d26,df893527-0635-712d-e074-ed895003accc,2b967962-6c32-e0a8-9f0e-227a7df32bec,93d58966-5f24-e182-9e28-8b5f1d2cc97a,3e1f77f5-50a4-fe1a-4abf-2c17fcb6b09d,ae032650-1b1a-dc04-ff61-98d12aa9185a,59d04dd1-3bc5-0fe8-d59a-78cb15dc1a11,a9d65499-50ec-1ed1-d570-fe0531389514,95e31a1f-3ca9-a5b5-3de8-f97f61122dde,f91afcd5-d313-fb36-b5bf-298cf7992030,e79627ba-3de8-2a5c-7a5b-32c5bff257ef,15efe502-6b4b-b0d6-800b-d4f71c0d7fa9,d99ccbfa-964f-1cc2-f7df-c316f6d8bd47,3ef1abd4-0961-48b9-d686-aed06c2f05ad,4062b170-1108-75e1-4147-c8476d1c283a,2cd92691-8639-b939-ff95-ebb0a93404f0,b800c9b9-7f32-9bc5-cf11-df2dfc53e68e,6e74b8a6-7ff1-f07b-4df2-cb179703fe64,15469c40-20e1-5e04-3858-dfcee873fb74,d0a6e106-affe-1b3a-3fed-a02392180a5c,f43dce3f-f73e-cc9a-2015-47c34f009515,a1f5b574-c90c-5712-21cd-75038b36efb1,121d9033-de7b-5992-6872-6bed79b46603,ace85ea3-bf4a-9400-a4dc-0c896cc18f84,a2719810-a7a3-932f-a49e-6a218a3df177,300ea00c-2b9a-0ef6-b53c-0c08832b2f65,2a06b02d-7c58-b88d-d3c7-c30ec73443b7,925de5ba-fa5c-af3c-d087-581ab66d6223,91e8bafe-0f42-3509-0579-24e580c0678d,844e50fe-2097-6b95-398f-0f870b213c6d,e867467e-3f8f-2f62-f603-2bb0b18873a6,47f577df-b174-3590-6980-f89bebea7239,7068f2df-a015-405b-1dbc-bf361f38bc95,48380463-942c-1edd-b092-a092bab7aeb0,57e24d63-d1e0-fcec-d70d-d4bfb0334886,a6629b06-6e0a-c23f-c1a0-8d5d2fefc26b,144c25e1-f154-57a6-8c6d-d83cf4e09ebb,d9764203-1916-9590-5035-4772a90fee61,47c40067-01a2-467a-4296-8d3c759e2cdb,2ef8a894-b06a-bf78-7456-0050f7aea7e2,5317bff3-4e7e-5e07-2a98-ed279780462b,e93bd8a6-677d-c695-8eea-3ad121495971,584b227c-48aa-4fd2-33c8-06918e154d48,72debbda-5fb2-e3eb-2c9a-9fe93eab3a3d,9df0c05e-ec30-e26f-9e1a-389766062759,ffc2822a-5aba-5a7f-995a-439f0a07d9b8,ff45b0ab-d5e8-87cd-1392-1ff227c542d9,1729a687-f4d3-dd2c-5e63-19fa1a9041d3,039365f0-caa3-361b-8ecb-a30409c92603,1c9bc3f1-6d38-797f-57db-d730185abf64,51e7e9c3-0dd5-9a1b-4b78-9b7380a3847e,273019b5-0dde-ff57-023a-6e2d883cf049,e2deea69-e727-55e0-caa3-458a04a8f4d6,ea6f42fb-c3cd-28b9-e161-c4c70633f1ae,3df9ad13-976d-02b7-e6be-f568fcf9eef5,2c854d83-5215-cd81-d7d9-bc94d2e52494,039dac36-da6a-6b01-4fbf-a9f5b147daed,b39cd54a-1329-e610-0363-99634755362e,865b3a2c-af71-4ca8-b5ff-c8bd4b8983be,cd56772d-d496-7926-b5c8-e624b11929a3,4c8e49f9-450a-224c-358d-47c3957468f6,b2d82d20-4f6b-85df-cede-f89bacc78b36,3142bca0-ad82-fc02-1d8a-666efce44828,73c558e3-b001-1eac-444e-30579f0dcfaa,fb86f419-9786-e13d-a74a-e46a5cc2dd70,d7789ca1-bb35-34cc-b421-e0d504a561fa,d3157a0b-9629-a6e1-300d-7d371bb3795b,7c115d82-5e2c-e0f4-f64c-c753a2906e79,bdcd575b-5432-3f1a-ddda-9e4f66745df6,2316fa18-6653-2330-11e5-7c32faf1684b,e63001b5-fd71-9ae1-7e07-6abd4beff62a,b21f269a-99ed-c6b7-ed32-74481c5bb967,716b3f86-037a-2f54-8bf0-48934159f33e,0bb303da-993e-8aa1-6eef-d822abf3d7a4,6c562d29-bfa3-c798-dec3-6b28c26c967b,ac1f38d8-408b-e590-c315-392f6a2fe71e,b9d029cc-4163-4e20-ba9e-496631a6f89e,65abe60d-8d95-e9d8-8298-1099b027ffd1,0beedd66-1d23-eb95-6508-44c1b7bda6f1,8e0caa81-8594-ec55-7c20-83d649893e26,baaea0f0-f14b-0203-b642-ab9c7fcb7053,9d0d5e20-2f4e-b03a-6e1a-d5567088125b,c56dffd5-4d5b-45e5-6928-e6f92b70d3f1,5702bcb4-e363-bb71-d8a3-116aa463e485,895a79ca-6bef-9d04-29bd-7f5e8ed2998a,f6b59391-d33c-6d5b-24a5-c6158da32890,c2429c49-4a30-3d6c-c287-631bd5d8363d,210081b0-4c78-6449-b694-89472bdbe19b,0830bda3-f434-e49b-56b7-5df63b011639,28a48317-541f-0a74-401f-8c839d400080,235bb76f-ca72-86ca-237d-7b7dbeeb76d1}'::uuid[])))
+        Heap Blocks: exact=17
+        Buffers: shared hit=222
+        ->  BitmapAnd  (cost=350.01..350.01 rows=2 width=0) (actual time=0.197..0.197 rows=0 loops=1)
+              Buffers: shared hit=205
+              ->  Bitmap Index Scan on contribution_plans_tenant_member_idx  (cost=0.00..24.26 rows=530 width=0) (actual time=0.046..0.046 rows=1988 loops=1)
+                    Index Cond: (tenant_id = '5d268b99-b55e-efc2-c8b8-7c704088a2d5'::uuid)
+                    Buffers: shared hit=5
+              ->  Bitmap Index Scan on contribution_plans_pkey  (cost=0.00..325.50 rows=100 width=0) (actual time=0.144..0.144 rows=120 loops=1)
+                    Index Cond: (id = ANY ('{16a7881a-f544-42a4-a055-cc8742bf0583,d0390b0b-d0f6-8017-99bd-02c27c7c8452,81a82518-4962-66a2-e760-1007e9266463,f1ab311e-c85f-c301-6304-2de72ae66de7,e8c4e8a8-b036-9d6d-c195-18f6f26101ee,79b1e60d-6668-5e0a-d1b1-11429b383477,0cfd140e-b8b4-6c3e-361a-f6202937ca84,4f3608ba-2fde-1a9b-5dfd-90746b1b800f,0eb9d312-2583-58b2-34f1-3a8f019c94c6,764b077c-dd68-37c2-8858-451dcedc6d26,df893527-0635-712d-e074-ed895003accc,2b967962-6c32-e0a8-9f0e-227a7df32bec,93d58966-5f24-e182-9e28-8b5f1d2cc97a,3e1f77f5-50a4-fe1a-4abf-2c17fcb6b09d,ae032650-1b1a-dc04-ff61-98d12aa9185a,59d04dd1-3bc5-0fe8-d59a-78cb15dc1a11,a9d65499-50ec-1ed1-d570-fe0531389514,95e31a1f-3ca9-a5b5-3de8-f97f61122dde,f91afcd5-d313-fb36-b5bf-298cf7992030,e79627ba-3de8-2a5c-7a5b-32c5bff257ef,15efe502-6b4b-b0d6-800b-d4f71c0d7fa9,d99ccbfa-964f-1cc2-f7df-c316f6d8bd47,3ef1abd4-0961-48b9-d686-aed06c2f05ad,4062b170-1108-75e1-4147-c8476d1c283a,2cd92691-8639-b939-ff95-ebb0a93404f0,b800c9b9-7f32-9bc5-cf11-df2dfc53e68e,6e74b8a6-7ff1-f07b-4df2-cb179703fe64,15469c40-20e1-5e04-3858-dfcee873fb74,d0a6e106-affe-1b3a-3fed-a02392180a5c,f43dce3f-f73e-cc9a-2015-47c34f009515,a1f5b574-c90c-5712-21cd-75038b36efb1,121d9033-de7b-5992-6872-6bed79b46603,ace85ea3-bf4a-9400-a4dc-0c896cc18f84,a2719810-a7a3-932f-a49e-6a218a3df177,300ea00c-2b9a-0ef6-b53c-0c08832b2f65,2a06b02d-7c58-b88d-d3c7-c30ec73443b7,925de5ba-fa5c-af3c-d087-581ab66d6223,91e8bafe-0f42-3509-0579-24e580c0678d,844e50fe-2097-6b95-398f-0f870b213c6d,e867467e-3f8f-2f62-f603-2bb0b18873a6,47f577df-b174-3590-6980-f89bebea7239,7068f2df-a015-405b-1dbc-bf361f38bc95,48380463-942c-1edd-b092-a092bab7aeb0,57e24d63-d1e0-fcec-d70d-d4bfb0334886,a6629b06-6e0a-c23f-c1a0-8d5d2fefc26b,144c25e1-f154-57a6-8c6d-d83cf4e09ebb,d9764203-1916-9590-5035-4772a90fee61,47c40067-01a2-467a-4296-8d3c759e2cdb,2ef8a894-b06a-bf78-7456-0050f7aea7e2,5317bff3-4e7e-5e07-2a98-ed279780462b,e93bd8a6-677d-c695-8eea-3ad121495971,584b227c-48aa-4fd2-33c8-06918e154d48,72debbda-5fb2-e3eb-2c9a-9fe93eab3a3d,9df0c05e-ec30-e26f-9e1a-389766062759,ffc2822a-5aba-5a7f-995a-439f0a07d9b8,ff45b0ab-d5e8-87cd-1392-1ff227c542d9,1729a687-f4d3-dd2c-5e63-19fa1a9041d3,039365f0-caa3-361b-8ecb-a30409c92603,1c9bc3f1-6d38-797f-57db-d730185abf64,51e7e9c3-0dd5-9a1b-4b78-9b7380a3847e,273019b5-0dde-ff57-023a-6e2d883cf049,e2deea69-e727-55e0-caa3-458a04a8f4d6,ea6f42fb-c3cd-28b9-e161-c4c70633f1ae,3df9ad13-976d-02b7-e6be-f568fcf9eef5,2c854d83-5215-cd81-d7d9-bc94d2e52494,039dac36-da6a-6b01-4fbf-a9f5b147daed,b39cd54a-1329-e610-0363-99634755362e,865b3a2c-af71-4ca8-b5ff-c8bd4b8983be,cd56772d-d496-7926-b5c8-e624b11929a3,4c8e49f9-450a-224c-358d-47c3957468f6,b2d82d20-4f6b-85df-cede-f89bacc78b36,3142bca0-ad82-fc02-1d8a-666efce44828,73c558e3-b001-1eac-444e-30579f0dcfaa,fb86f419-9786-e13d-a74a-e46a5cc2dd70,d7789ca1-bb35-34cc-b421-e0d504a561fa,d3157a0b-9629-a6e1-300d-7d371bb3795b,7c115d82-5e2c-e0f4-f64c-c753a2906e79,bdcd575b-5432-3f1a-ddda-9e4f66745df6,2316fa18-6653-2330-11e5-7c32faf1684b,e63001b5-fd71-9ae1-7e07-6abd4beff62a,b21f269a-99ed-c6b7-ed32-74481c5bb967,716b3f86-037a-2f54-8bf0-48934159f33e,0bb303da-993e-8aa1-6eef-d822abf3d7a4,6c562d29-bfa3-c798-dec3-6b28c26c967b,ac1f38d8-408b-e590-c315-392f6a2fe71e,b9d029cc-4163-4e20-ba9e-496631a6f89e,65abe60d-8d95-e9d8-8298-1099b027ffd1,0beedd66-1d23-eb95-6508-44c1b7bda6f1,8e0caa81-8594-ec55-7c20-83d649893e26,baaea0f0-f14b-0203-b642-ab9c7fcb7053,9d0d5e20-2f4e-b03a-6e1a-d5567088125b,c56dffd5-4d5b-45e5-6928-e6f92b70d3f1,5702bcb4-e363-bb71-d8a3-116aa463e485,895a79ca-6bef-9d04-29bd-7f5e8ed2998a,f6b59391-d33c-6d5b-24a5-c6158da32890,c2429c49-4a30-3d6c-c287-631bd5d8363d,210081b0-4c78-6449-b694-89472bdbe19b,0830bda3-f434-e49b-56b7-5df63b011639,28a48317-541f-0a74-401f-8c839d400080,235bb76f-ca72-86ca-237d-7b7dbeeb76d1}'::uuid[]))
+                    Buffers: shared hit=200
+Planning Time: 0.078 ms
+Execution Time: 0.429 ms
+
+UPDATE "public"."contribution_plans" SET "ends_at" = $1, "updated_at" = $2 WHERE ("public"."contribution_plans"."id" IN ($3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28,$29,$30,$31,$32,$33,$34,$35,$36,$37,$38,$39,$40,$41,$42,$43,$44,$45,$46,$47,$48,$49,$50,$51,$52) AND "public"."contribution_plans"."tenant_id" = $53)
+Update on contribution_plans  (cost=211.39..215.41 rows=0 width=0) (actual time=0.209..0.210 rows=0 loops=1)
+  Buffers: shared hit=269
+  ->  Bitmap Heap Scan on contribution_plans  (cost=211.39..215.41 rows=1 width=22) (actual time=0.117..0.136 rows=50 loops=1)
+        Recheck Cond: ((tenant_id = '5d268b99-b55e-efc2-c8b8-7c704088a2d5'::uuid) AND (id = ANY ('{4f7b1ff1-162e-c752-1697-9cb9787e00c1,2aad8b50-39b2-1c24-8f4b-db6f80c694aa,50c0fc9c-2918-9a37-3f42-19c961eaddb9,e994e054-e5f0-eb27-aaa6-3eaefef71ec6,8e38e111-ba21-542f-f741-4cf15240b5f0,95746c8a-2688-3960-3b29-bc65fa34202c,4e1ff6f8-d443-c851-e2dc-948c1dfff1df,a7908a58-cc1a-16f5-9b8c-60a1a80f7656,1776e033-68cf-496e-cea0-b0cf17eb733a,90ba291b-f44d-864e-fd18-516d124b0ba2,127cc014-882e-9309-33e7-9846ede44c0f,92887bf6-59f0-cc1d-1280-fa0fdb68d199,435e0ce7-206a-b525-d2ba-af3ca6d0a10d,017b1ceb-a506-3ad4-1bc6-410406566e4c,2e35b8a2-1aea-47b8-d856-a7cf0ec67abc,075310fd-75b8-9a28-360d-da9ef5208be4,2d20bd29-60f9-0d6b-4b8a-630494986633,3c4ccbd5-25ae-0338-8a59-9069fc12d63f,cf52ac91-e2bc-638e-a54b-6622cc7f53f5,81c1fcd0-eb01-8fbd-3598-51b88c036057,9e70ce9f-e775-42d7-41e8-34a0d49e51ce,fcb55a95-28e7-480e-3abe-7730d8eb16b1,44309d7d-b0f8-db60-8e8f-a719adc8d3f0,580f4d66-4e54-b606-611c-dfc8531b3e1d,c2bf1eb2-b3a7-2f70-754d-9e9309526fef,6dd4d37e-d76a-06e3-6cd1-9015a80cb394,99ba7667-0997-acfe-7362-45687741ba72,196c8b12-bb94-f75f-260c-5f62c96abd62,0d0fee97-7d0a-e7b2-8b95-5cba7704f6a8,6ec41378-2e10-35cc-664f-76392447a67b,a19669de-84c4-9ee7-4708-1d0598a6cd33,be7513d6-aa4f-6611-c40d-469263a1fa32,34c78e67-111f-093b-3a18-771681b46cf0,7adeaea4-c3f3-0fa4-a5dc-f896fff2b78f,f6853059-5ee6-9af7-a28c-9eb160c19fce,6ee7976a-713a-3e82-68ae-d107d52b6206,e629ab1a-e585-7a76-488e-13c254401a8d,83a4c95f-b796-3100-7b7c-6505da434c4b,48f73635-fadb-a426-7b09-f7f579bf66db,860cfe42-7d6e-cbfc-8c70-020250e86ce2,868cbadb-7edd-256f-f8ff-eedd1b3333e4,ef73a770-312c-b3eb-a088-4c2534cce4a1,21a2d89b-1f86-a100-05ed-5d37a7c672ca,1f2cbe5c-ad26-2a95-5d66-65403ed8c168,cbaedb08-12c0-df31-b40b-6d86f320fb60,fd5ab15c-66f5-9c4e-cfa2-0d7a8c88551b,d078a068-4edf-e073-d0ae-e58fdc4dfb1f,1ae2cfb7-b46d-d81e-b881-d2c0ed456a3d,6fd17eb1-adc5-f2c9-27a2-3cac3be5ad26,ce7372c3-913b-7484-b322-50d9fedd7ae9}'::uuid[])))
+        Heap Blocks: exact=14
+        Buffers: shared hit=119
+        ->  BitmapAnd  (cost=211.26..211.26 rows=1 width=0) (actual time=0.114..0.114 rows=0 loops=1)
+              Buffers: shared hit=105
+              ->  Bitmap Index Scan on contribution_plans_tenant_member_idx  (cost=0.00..24.26 rows=530 width=0) (actual time=0.040..0.040 rows=1988 loops=1)
+                    Index Cond: (tenant_id = '5d268b99-b55e-efc2-c8b8-7c704088a2d5'::uuid)
+                    Buffers: shared hit=5
+              ->  Bitmap Index Scan on contribution_plans_pkey  (cost=0.00..186.75 rows=50 width=0) (actual time=0.068..0.068 rows=93 loops=1)
+                    Index Cond: (id = ANY ('{4f7b1ff1-162e-c752-1697-9cb9787e00c1,2aad8b50-39b2-1c24-8f4b-db6f80c694aa,50c0fc9c-2918-9a37-3f42-19c961eaddb9,e994e054-e5f0-eb27-aaa6-3eaefef71ec6,8e38e111-ba21-542f-f741-4cf15240b5f0,95746c8a-2688-3960-3b29-bc65fa34202c,4e1ff6f8-d443-c851-e2dc-948c1dfff1df,a7908a58-cc1a-16f5-9b8c-60a1a80f7656,1776e033-68cf-496e-cea0-b0cf17eb733a,90ba291b-f44d-864e-fd18-516d124b0ba2,127cc014-882e-9309-33e7-9846ede44c0f,92887bf6-59f0-cc1d-1280-fa0fdb68d199,435e0ce7-206a-b525-d2ba-af3ca6d0a10d,017b1ceb-a506-3ad4-1bc6-410406566e4c,2e35b8a2-1aea-47b8-d856-a7cf0ec67abc,075310fd-75b8-9a28-360d-da9ef5208be4,2d20bd29-60f9-0d6b-4b8a-630494986633,3c4ccbd5-25ae-0338-8a59-9069fc12d63f,cf52ac91-e2bc-638e-a54b-6622cc7f53f5,81c1fcd0-eb01-8fbd-3598-51b88c036057,9e70ce9f-e775-42d7-41e8-34a0d49e51ce,fcb55a95-28e7-480e-3abe-7730d8eb16b1,44309d7d-b0f8-db60-8e8f-a719adc8d3f0,580f4d66-4e54-b606-611c-dfc8531b3e1d,c2bf1eb2-b3a7-2f70-754d-9e9309526fef,6dd4d37e-d76a-06e3-6cd1-9015a80cb394,99ba7667-0997-acfe-7362-45687741ba72,196c8b12-bb94-f75f-260c-5f62c96abd62,0d0fee97-7d0a-e7b2-8b95-5cba7704f6a8,6ec41378-2e10-35cc-664f-76392447a67b,a19669de-84c4-9ee7-4708-1d0598a6cd33,be7513d6-aa4f-6611-c40d-469263a1fa32,34c78e67-111f-093b-3a18-771681b46cf0,7adeaea4-c3f3-0fa4-a5dc-f896fff2b78f,f6853059-5ee6-9af7-a28c-9eb160c19fce,6ee7976a-713a-3e82-68ae-d107d52b6206,e629ab1a-e585-7a76-488e-13c254401a8d,83a4c95f-b796-3100-7b7c-6505da434c4b,48f73635-fadb-a426-7b09-f7f579bf66db,860cfe42-7d6e-cbfc-8c70-020250e86ce2,868cbadb-7edd-256f-f8ff-eedd1b3333e4,ef73a770-312c-b3eb-a088-4c2534cce4a1,21a2d89b-1f86-a100-05ed-5d37a7c672ca,1f2cbe5c-ad26-2a95-5d66-65403ed8c168,cbaedb08-12c0-df31-b40b-6d86f320fb60,fd5ab15c-66f5-9c4e-cfa2-0d7a8c88551b,d078a068-4edf-e073-d0ae-e58fdc4dfb1f,1ae2cfb7-b46d-d81e-b881-d2c0ed456a3d,6fd17eb1-adc5-f2c9-27a2-3cac3be5ad26,ce7372c3-913b-7484-b322-50d9fedd7ae9}'::uuid[]))
+                    Buffers: shared hit=100
+Planning Time: 0.051 ms
+Execution Time: 0.237 ms
+
+UPDATE "public"."contribution_plans" SET "starts_at" = $1, "updated_at" = $2 WHERE ("public"."contribution_plans"."id" IN ($3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28,$29,$30,$31,$32,$33,$34,$35,$36,$37,$38,$39,$40,$41,$42,$43,$44,$45,$46,$47,$48,$49,$50,$51,$52) AND "public"."contribution_plans"."tenant_id" = $53)
+Update on contribution_plans  (cost=211.39..215.41 rows=0 width=0) (actual time=0.317..0.317 rows=0 loops=1)
+  Buffers: shared hit=275
+  ->  Bitmap Heap Scan on contribution_plans  (cost=211.39..215.41 rows=1 width=22) (actual time=0.135..0.140 rows=50 loops=1)
+        Recheck Cond: ((tenant_id = '5d268b99-b55e-efc2-c8b8-7c704088a2d5'::uuid) AND (id = ANY ('{111e0d8e-1211-3c29-8fb0-42fbfb6041c3,cacc6a8d-caa6-ad86-de65-d9e1c937bcac,b4d61a9e-0402-b07e-6a00-908502f389d5,3bf7e6ed-f3c2-c282-2c52-02bf817cf82a,8830a6bb-ea8b-31af-75a6-62c244811700,fae67d63-1c70-cbc0-b98c-03793961f145,3c9b2a8a-4959-2b5e-55f1-92717a6d3ddd,0b75b41d-a32c-b738-81e8-dd066b6b4fd8,14aa1ee7-342a-be68-1589-267d91a6758c,633a61ee-d3df-4228-bd18-b60de789c593,cd5f4ae5-1d65-9004-306d-dc11f5287643,e180881a-1632-d82d-ffa1-9b530fc43a7c,749c7d72-aa32-5e7b-59a4-36d979ede28e,9cf8f95a-b4e0-791f-4150-54cf6f99b883,245ac04a-f75e-a44b-cd5a-4bd9cd1404e5,0e83cb25-3131-7947-8e93-0cea5c922502,535ad955-5b78-7dd1-7ae7-307394fc31a3,0da04635-19a7-e313-cb52-4a6c824f8ed8,32bbdc93-d0b1-3903-84c9-2c63fe4dc7c2,335a8db8-21a8-efbd-ac2a-b6f70487f133,8e38f8fa-83ca-2961-3dfd-38b1e44573c5,16f36be7-dac0-9961-4029-3d2611a26319,912b1f9a-1265-3d4e-f0fa-0292a15368f5,8e065757-9c0b-dc17-af3a-b63a831f3c3f,61e8f84e-b84e-796a-4a0b-4582a7560114,43c02004-ae5f-ee2e-ed89-6c2e0a63b89e,0fbbaf02-9bfa-1071-48df-7f5da9e6efca,be2a9d61-d83b-163c-728b-f291a8f4973e,0329e816-4979-f814-a30b-79b001c8ed3d,de648722-983a-db6e-cdb0-6fad22dcaa78,b8018bd4-932f-7220-2eb1-fe484b14d803,dec4b677-75b3-5ba0-4755-72d9553f8e5d,48ecaf3c-f8a0-0747-15ea-26ed2f753982,118d7531-0c58-8574-eb35-b05029f852b1,afd24f92-d4f4-c332-0c2d-d88a8ddf0179,2befb0cb-a07b-57ec-901a-952e9b21293b,6e6110dc-7653-d6a7-ce4f-6776955c20f5,20e0d16e-3ff9-2acd-2350-185e08c9a6d4,438dc441-af3a-2f57-d33d-ae423902d76a,917958c2-2525-1b38-07c7-2463711be1c6,987e847d-2f63-009d-24bf-774db3540f98,b5f087f2-5dfc-295b-2204-9959a22e8fe6,b97fe977-baf5-37da-90dc-920e70d288a2,0cb40934-bd4b-6328-16ac-d3be880aa384,b3f5321f-ef2d-708b-ceec-2242971f0e33,c77279bf-f306-6c07-7a86-a5608108af06,6b32e92d-f641-9e88-2ab5-b27046be324e,6a797945-927c-34f4-08cf-bb77ce085a4a,f2a5651d-bd4e-6016-0565-306c57b8c373,e723fcaa-3740-a548-b5c4-e2e67f3e103d}'::uuid[])))
+        Heap Blocks: exact=5
+        Buffers: shared hit=110
+        ->  BitmapAnd  (cost=211.26..211.26 rows=1 width=0) (actual time=0.129..0.129 rows=0 loops=1)
+              Buffers: shared hit=105
+              ->  Bitmap Index Scan on contribution_plans_tenant_member_idx  (cost=0.00..24.26 rows=530 width=0) (actual time=0.045..0.045 rows=1988 loops=1)
+                    Index Cond: (tenant_id = '5d268b99-b55e-efc2-c8b8-7c704088a2d5'::uuid)
+                    Buffers: shared hit=5
+              ->  Bitmap Index Scan on contribution_plans_pkey  (cost=0.00..186.75 rows=50 width=0) (actual time=0.077..0.077 rows=100 loops=1)
+                    Index Cond: (id = ANY ('{111e0d8e-1211-3c29-8fb0-42fbfb6041c3,cacc6a8d-caa6-ad86-de65-d9e1c937bcac,b4d61a9e-0402-b07e-6a00-908502f389d5,3bf7e6ed-f3c2-c282-2c52-02bf817cf82a,8830a6bb-ea8b-31af-75a6-62c244811700,fae67d63-1c70-cbc0-b98c-03793961f145,3c9b2a8a-4959-2b5e-55f1-92717a6d3ddd,0b75b41d-a32c-b738-81e8-dd066b6b4fd8,14aa1ee7-342a-be68-1589-267d91a6758c,633a61ee-d3df-4228-bd18-b60de789c593,cd5f4ae5-1d65-9004-306d-dc11f5287643,e180881a-1632-d82d-ffa1-9b530fc43a7c,749c7d72-aa32-5e7b-59a4-36d979ede28e,9cf8f95a-b4e0-791f-4150-54cf6f99b883,245ac04a-f75e-a44b-cd5a-4bd9cd1404e5,0e83cb25-3131-7947-8e93-0cea5c922502,535ad955-5b78-7dd1-7ae7-307394fc31a3,0da04635-19a7-e313-cb52-4a6c824f8ed8,32bbdc93-d0b1-3903-84c9-2c63fe4dc7c2,335a8db8-21a8-efbd-ac2a-b6f70487f133,8e38f8fa-83ca-2961-3dfd-38b1e44573c5,16f36be7-dac0-9961-4029-3d2611a26319,912b1f9a-1265-3d4e-f0fa-0292a15368f5,8e065757-9c0b-dc17-af3a-b63a831f3c3f,61e8f84e-b84e-796a-4a0b-4582a7560114,43c02004-ae5f-ee2e-ed89-6c2e0a63b89e,0fbbaf02-9bfa-1071-48df-7f5da9e6efca,be2a9d61-d83b-163c-728b-f291a8f4973e,0329e816-4979-f814-a30b-79b001c8ed3d,de648722-983a-db6e-cdb0-6fad22dcaa78,b8018bd4-932f-7220-2eb1-fe484b14d803,dec4b677-75b3-5ba0-4755-72d9553f8e5d,48ecaf3c-f8a0-0747-15ea-26ed2f753982,118d7531-0c58-8574-eb35-b05029f852b1,afd24f92-d4f4-c332-0c2d-d88a8ddf0179,2befb0cb-a07b-57ec-901a-952e9b21293b,6e6110dc-7653-d6a7-ce4f-6776955c20f5,20e0d16e-3ff9-2acd-2350-185e08c9a6d4,438dc441-af3a-2f57-d33d-ae423902d76a,917958c2-2525-1b38-07c7-2463711be1c6,987e847d-2f63-009d-24bf-774db3540f98,b5f087f2-5dfc-295b-2204-9959a22e8fe6,b97fe977-baf5-37da-90dc-920e70d288a2,0cb40934-bd4b-6328-16ac-d3be880aa384,b3f5321f-ef2d-708b-ceec-2242971f0e33,c77279bf-f306-6c07-7a86-a5608108af06,6b32e92d-f641-9e88-2ab5-b27046be324e,6a797945-927c-34f4-08cf-bb77ce085a4a,f2a5651d-bd4e-6016-0565-306c57b8c373,e723fcaa-3740-a548-b5c4-e2e67f3e103d}'::uuid[]))
+                    Buffers: shared hit=100
+Planning Time: 0.063 ms
+Execution Time: 0.352 ms

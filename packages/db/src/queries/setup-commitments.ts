@@ -134,6 +134,23 @@ export async function setGoLiveContributionPlanInTransaction(
 
 type AnchorPrisma = Pick<PrismaClient, "$transaction" | "contributionPlan">
 
+// Plans for the same member can replace one another. Finish the current
+// batch before that member appears again, so the next lookup sees its writes.
+function* commitmentBatches<T extends { memberId: string }>(plans: T[]) {
+  let batch: T[] = []
+  const members = new Set<string>()
+  for (const plan of plans) {
+    if (batch.length === 100 || members.has(plan.memberId)) {
+      yield batch
+      batch = []
+      members.clear()
+    }
+    batch.push(plan)
+    members.add(plan.memberId)
+  }
+  if (batch.length) yield batch
+}
+
 /**
  * Called by go-live before the cooperative becomes live: every commitment
  * entered during setup now starts on the first day of the go-live month,
@@ -162,30 +179,48 @@ export async function anchorSetupCommitmentsToGoLive(
   }
 
   await prisma.$transaction(async (tx) => {
-    for (const plan of plans) {
-      // The commitment this one replaced ended where it started.
-      const replaced = await tx.contributionPlan.findFirst({
-        orderBy: { startsAt: "desc" },
-        select: { id: true },
+    for (const batch of commitmentBatches(plans)) {
+      // Each member contributes at most one predecessor. Keep the original
+      // latest-start rule if several older plans ended at the same instant.
+      const replaced = await tx.$queryRaw<{ id: string }[]>`
+        SELECT previous.id
+        FROM jsonb_to_recordset(${JSON.stringify(batch)}::jsonb)
+          AS moved(id uuid, "memberId" uuid, "startsAt" timestamptz)
+        CROSS JOIN LATERAL (
+          SELECT p.id FROM contribution_plans p
+          WHERE p.tenant_id = ${input.tenantId}::uuid
+            AND p.member_id = moved."memberId" AND p.ends_at = moved."startsAt"
+            AND p.id <> moved.id
+          ORDER BY p.starts_at DESC LIMIT 1
+        ) previous
+      `
+      if (replaced.length) {
+        const updated = await tx.contributionPlan.updateMany({
+          data: { endsAt: goLiveMonthStart },
+          where: {
+            id: { in: replaced.map((plan) => plan.id) },
+            tenantId: input.tenantId,
+          },
+        })
+        if (updated.count !== replaced.length) {
+          throw ExpectedQueryError.notFound(
+            "A replaced commitment no longer exists."
+          )
+        }
+      }
+
+      const moved = await tx.contributionPlan.updateMany({
+        data: { startsAt: goLiveMonthStart },
         where: {
-          endsAt: plan.startsAt,
-          id: { not: plan.id },
-          memberId: plan.memberId,
+          id: { in: batch.map((plan) => plan.id) },
           tenantId: input.tenantId,
         },
       })
-
-      if (replaced) {
-        await tx.contributionPlan.update({
-          data: { endsAt: goLiveMonthStart },
-          where: { id: replaced.id, tenantId: input.tenantId },
-        })
+      if (moved.count !== batch.length) {
+        throw ExpectedQueryError.notFound(
+          "A setup commitment no longer exists."
+        )
       }
-
-      await tx.contributionPlan.update({
-        data: { startsAt: goLiveMonthStart },
-        where: { id: plan.id, tenantId: input.tenantId },
-      })
     }
   })
 

@@ -1,0 +1,97 @@
+PostgreSQL 16.13. EXPLAIN (ANALYZE, BUFFERS) on the disposable project database.
+All identifiers and query parameters appearing below come from generated fixtures.
+
+===== before / idle =====
+
+SELECT "public"."dashboard_evidence_uploads"."id", "public"."dashboard_evidence_uploads"."tenant_id", "public"."dashboard_evidence_uploads"."uploader_user_id", "public"."dashboard_evidence_uploads"."purpose", "public"."dashboard_evidence_uploads"."original_name", "public"."dashboard_evidence_uploads"."content_type", "public"."dashboard_evidence_uploads"."declared_size", "public"."dashboard_evidence_uploads"."stored_size", "public"."dashboard_evidence_uploads"."linked_entity_type", "public"."dashboard_evidence_uploads"."linked_entity_id", "public"."dashboard_evidence_uploads"."linked_at", "public"."dashboard_evidence_uploads"."status"::text, "public"."dashboard_evidence_uploads"."created_at", "public"."dashboard_evidence_uploads"."uploaded_at", "public"."dashboard_evidence_uploads"."deleted_at" FROM "public"."dashboard_evidence_uploads" WHERE ("public"."dashboard_evidence_uploads"."deleted_at" IS NULL AND (("public"."dashboard_evidence_uploads"."status" = CAST($1::text AS "public"."DashboardEvidenceUploadStatus") AND "public"."dashboard_evidence_uploads"."created_at" <= $2) OR "public"."dashboard_evidence_uploads"."status" = CAST($3::text AS "public"."DashboardEvidenceUploadStatus"))) ORDER BY "public"."dashboard_evidence_uploads"."created_at" ASC LIMIT $4 OFFSET $5
+Limit  (cost=4337.46..4338.04 rows=5 width=279) (actual time=12.910..14.735 rows=0 loops=1)
+  Buffers: shared hit=1711
+  ->  Gather Merge  (cost=4337.46..4762.16 rows=3693 width=279) (actual time=12.908..14.733 rows=0 loops=1)
+        Workers Planned: 1
+        Workers Launched: 1
+        Buffers: shared hit=1711
+        ->  Sort  (cost=3337.45..3346.68 rows=3693 width=279) (actual time=11.679..11.679 rows=0 loops=2)
+              Sort Key: created_at
+              Sort Method: quicksort  Memory: 25kB
+              Buffers: shared hit=1711
+              Worker 0:  Sort Method: quicksort  Memory: 25kB
+              ->  Parallel Seq Scan on dashboard_evidence_uploads  (cost=0.00..3276.11 rows=3693 width=279) (actual time=11.632..11.632 rows=0 loops=2)
+                    Filter: ((deleted_at IS NULL) AND (((status = ('pending'::cstring)::"DashboardEvidenceUploadStatus") AND (created_at <= '2026-12-01 00:00:00+00'::timestamp with time zone)) OR (status = ('deleted'::cstring)::"DashboardEvidenceUploadStatus")))
+                    Rows Removed by Filter: 50000
+                    Buffers: shared hit=1673
+Planning:
+  Buffers: shared hit=100
+Planning Time: 0.327 ms
+Execution Time: 14.763 ms
+
+===== after / idle =====
+
+SELECT "public"."dashboard_evidence_uploads"."id", "public"."dashboard_evidence_uploads"."tenant_id", "public"."dashboard_evidence_uploads"."uploader_user_id", "public"."dashboard_evidence_uploads"."purpose", "public"."dashboard_evidence_uploads"."original_name", "public"."dashboard_evidence_uploads"."content_type", "public"."dashboard_evidence_uploads"."declared_size", "public"."dashboard_evidence_uploads"."stored_size", "public"."dashboard_evidence_uploads"."linked_entity_type", "public"."dashboard_evidence_uploads"."linked_entity_id", "public"."dashboard_evidence_uploads"."linked_at", "public"."dashboard_evidence_uploads"."status"::text, "public"."dashboard_evidence_uploads"."created_at", "public"."dashboard_evidence_uploads"."uploaded_at", "public"."dashboard_evidence_uploads"."deleted_at" FROM "public"."dashboard_evidence_uploads" WHERE ("public"."dashboard_evidence_uploads"."deleted_at" IS NULL AND (("public"."dashboard_evidence_uploads"."status" = CAST($1::text AS "public"."DashboardEvidenceUploadStatus") AND "public"."dashboard_evidence_uploads"."created_at" <= $2) OR "public"."dashboard_evidence_uploads"."status" = CAST($3::text AS "public"."DashboardEvidenceUploadStatus"))) ORDER BY "public"."dashboard_evidence_uploads"."created_at" ASC LIMIT $4 OFFSET $5
+Limit  (cost=2111.38..2111.40 rows=5 width=279) (actual time=0.030..0.031 rows=0 loops=1)
+  Buffers: shared hit=9
+  ->  Sort  (cost=2111.38..2127.25 rows=6348 width=279) (actual time=0.030..0.030 rows=0 loops=1)
+        Sort Key: created_at
+        Sort Method: quicksort  Memory: 25kB
+        Buffers: shared hit=9
+        ->  Bitmap Heap Scan on dashboard_evidence_uploads  (cost=158.23..2005.95 rows=6348 width=279) (actual time=0.007..0.008 rows=0 loops=1)
+              Recheck Cond: (((status = ('pending'::cstring)::"DashboardEvidenceUploadStatus") AND (created_at <= '2026-12-01 00:00:00+00'::timestamp with time zone) AND (deleted_at IS NULL)) OR ((status = ('deleted'::cstring)::"DashboardEvidenceUploadStatus") AND (deleted_at IS NULL)))
+              Filter: (((status = ('pending'::cstring)::"DashboardEvidenceUploadStatus") AND (created_at <= '2026-12-01 00:00:00+00'::timestamp with time zone)) OR (status = ('deleted'::cstring)::"DashboardEvidenceUploadStatus"))
+              Buffers: shared hit=6
+              ->  BitmapOr  (cost=158.23..158.23 rows=6399 width=0) (actual time=0.006..0.007 rows=0 loops=1)
+                    Buffers: shared hit=6
+                    ->  Bitmap Index Scan on dashboard_evidence_uploads_sweep_idx  (cost=0.00..25.28 rows=886 width=0) (actual time=0.004..0.004 rows=0 loops=1)
+                          Index Cond: ((status = ('pending'::cstring)::"DashboardEvidenceUploadStatus") AND (created_at <= '2026-12-01 00:00:00+00'::timestamp with time zone))
+                          Buffers: shared hit=3
+                    ->  Bitmap Index Scan on dashboard_evidence_uploads_sweep_idx  (cost=0.00..129.78 rows=5514 width=0) (actual time=0.002..0.002 rows=0 loops=1)
+                          Index Cond: (status = ('deleted'::cstring)::"DashboardEvidenceUploadStatus")
+                          Buffers: shared hit=3
+Planning:
+  Buffers: shared hit=247
+Planning Time: 0.714 ms
+Execution Time: 0.089 ms
+
+===== before / busy =====
+
+SELECT "public"."dashboard_evidence_uploads"."id", "public"."dashboard_evidence_uploads"."tenant_id", "public"."dashboard_evidence_uploads"."uploader_user_id", "public"."dashboard_evidence_uploads"."purpose", "public"."dashboard_evidence_uploads"."original_name", "public"."dashboard_evidence_uploads"."content_type", "public"."dashboard_evidence_uploads"."declared_size", "public"."dashboard_evidence_uploads"."stored_size", "public"."dashboard_evidence_uploads"."linked_entity_type", "public"."dashboard_evidence_uploads"."linked_entity_id", "public"."dashboard_evidence_uploads"."linked_at", "public"."dashboard_evidence_uploads"."status"::text, "public"."dashboard_evidence_uploads"."created_at", "public"."dashboard_evidence_uploads"."uploaded_at", "public"."dashboard_evidence_uploads"."deleted_at" FROM "public"."dashboard_evidence_uploads" WHERE ("public"."dashboard_evidence_uploads"."deleted_at" IS NULL AND (("public"."dashboard_evidence_uploads"."status" = CAST($1::text AS "public"."DashboardEvidenceUploadStatus") AND "public"."dashboard_evidence_uploads"."created_at" <= $2) OR "public"."dashboard_evidence_uploads"."status" = CAST($3::text AS "public"."DashboardEvidenceUploadStatus"))) ORDER BY "public"."dashboard_evidence_uploads"."created_at" ASC LIMIT $4 OFFSET $5
+Limit  (cost=4337.57..4338.14 rows=5 width=279) (actual time=14.057..15.653 rows=5 loops=1)
+  Buffers: shared hit=1731
+  ->  Gather Merge  (cost=4337.57..4762.84 rows=3698 width=279) (actual time=14.056..15.651 rows=5 loops=1)
+        Workers Planned: 1
+        Workers Launched: 1
+        Buffers: shared hit=1731
+        ->  Sort  (cost=3337.56..3346.80 rows=3698 width=279) (actual time=12.781..12.782 rows=5 loops=2)
+              Sort Key: created_at
+              Sort Method: top-N heapsort  Memory: 25kB
+              Buffers: shared hit=1731
+              Worker 0:  Sort Method: top-N heapsort  Memory: 25kB
+              ->  Parallel Seq Scan on dashboard_evidence_uploads  (cost=0.00..3276.14 rows=3698 width=279) (actual time=0.092..12.621 rows=471 loops=2)
+                    Filter: ((deleted_at IS NULL) AND (((status = ('pending'::cstring)::"DashboardEvidenceUploadStatus") AND (created_at <= '2100-01-01 00:00:00+00'::timestamp with time zone)) OR (status = ('deleted'::cstring)::"DashboardEvidenceUploadStatus")))
+                    Rows Removed by Filter: 49529
+                    Buffers: shared hit=1693
+Planning Time: 0.145 ms
+Execution Time: 15.683 ms
+
+===== after / busy =====
+
+SELECT "public"."dashboard_evidence_uploads"."id", "public"."dashboard_evidence_uploads"."tenant_id", "public"."dashboard_evidence_uploads"."uploader_user_id", "public"."dashboard_evidence_uploads"."purpose", "public"."dashboard_evidence_uploads"."original_name", "public"."dashboard_evidence_uploads"."content_type", "public"."dashboard_evidence_uploads"."declared_size", "public"."dashboard_evidence_uploads"."stored_size", "public"."dashboard_evidence_uploads"."linked_entity_type", "public"."dashboard_evidence_uploads"."linked_entity_id", "public"."dashboard_evidence_uploads"."linked_at", "public"."dashboard_evidence_uploads"."status"::text, "public"."dashboard_evidence_uploads"."created_at", "public"."dashboard_evidence_uploads"."uploaded_at", "public"."dashboard_evidence_uploads"."deleted_at" FROM "public"."dashboard_evidence_uploads" WHERE ("public"."dashboard_evidence_uploads"."deleted_at" IS NULL AND (("public"."dashboard_evidence_uploads"."status" = CAST($1::text AS "public"."DashboardEvidenceUploadStatus") AND "public"."dashboard_evidence_uploads"."created_at" <= $2) OR "public"."dashboard_evidence_uploads"."status" = CAST($3::text AS "public"."DashboardEvidenceUploadStatus"))) ORDER BY "public"."dashboard_evidence_uploads"."created_at" ASC LIMIT $4 OFFSET $5
+Limit  (cost=2111.89..2111.90 rows=5 width=279) (actual time=1.454..1.456 rows=5 loops=1)
+  Buffers: shared hit=952
+  ->  Sort  (cost=2111.89..2127.78 rows=6356 width=279) (actual time=1.454..1.455 rows=5 loops=1)
+        Sort Key: created_at
+        Sort Method: top-N heapsort  Memory: 25kB
+        Buffers: shared hit=952
+        ->  Bitmap Heap Scan on dashboard_evidence_uploads  (cost=158.32..2006.32 rows=6356 width=279) (actual time=0.263..1.281 rows=942 loops=1)
+              Recheck Cond: (((status = ('pending'::cstring)::"DashboardEvidenceUploadStatus") AND (created_at <= '2100-01-01 00:00:00+00'::timestamp with time zone) AND (deleted_at IS NULL)) OR ((status = ('deleted'::cstring)::"DashboardEvidenceUploadStatus") AND (deleted_at IS NULL)))
+              Filter: (((status = ('pending'::cstring)::"DashboardEvidenceUploadStatus") AND (created_at <= '2100-01-01 00:00:00+00'::timestamp with time zone)) OR (status = ('deleted'::cstring)::"DashboardEvidenceUploadStatus"))
+              Heap Blocks: exact=942
+              Buffers: shared hit=952
+              ->  BitmapOr  (cost=158.32..158.32 rows=6408 width=0) (actual time=0.168..0.168 rows=0 loops=1)
+                    Buffers: shared hit=6
+                    ->  Bitmap Index Scan on dashboard_evidence_uploads_sweep_idx  (cost=0.00..25.36 rows=894 width=0) (actual time=0.164..0.164 rows=942 loops=1)
+                          Index Cond: ((status = ('pending'::cstring)::"DashboardEvidenceUploadStatus") AND (created_at <= '2100-01-01 00:00:00+00'::timestamp with time zone))
+                          Buffers: shared hit=3
+                    ->  Bitmap Index Scan on dashboard_evidence_uploads_sweep_idx  (cost=0.00..129.78 rows=5514 width=0) (actual time=0.004..0.004 rows=0 loops=1)
+                          Index Cond: (status = ('deleted'::cstring)::"DashboardEvidenceUploadStatus")
+                          Buffers: shared hit=3
+Planning Time: 0.065 ms
+Execution Time: 1.497 ms

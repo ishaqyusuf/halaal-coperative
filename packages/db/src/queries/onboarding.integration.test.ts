@@ -117,6 +117,18 @@ integration("workspace bootstrap and onboarding reads", () => {
         where: { tenantId, userId, memberNumber: input.ownerMemberNumber },
       })
     ).toBe(1)
+    const ownerMemberships = await prisma.membership.findMany({
+      where: { tenantId, userId },
+      select: { role: true, isDefault: true },
+      orderBy: { role: "asc" },
+    })
+    expect(ownerMemberships).toEqual(
+      expect.arrayContaining([
+        { role: "tenant_admin", isDefault: true },
+        { role: "member", isDefault: false },
+      ])
+    )
+    expect(ownerMemberships).toHaveLength(2)
     expect(await prisma.ledgerAccount.count({ where: { tenantId } })).toBe(7)
     const settings = await prisma.tenantServiceSetting.findMany({
       where: { tenantId },

@@ -477,6 +477,17 @@ export async function createTenantWorkspaceBootstrap(
           },
           select: { id: true },
         })
+        // An owner who is also a member needs the member role too, so the
+        // mobile workspace switch offers the Member portal.
+        await tx.membership.create({
+          data: {
+            tenantId: createdTenant.id,
+            userId: owner.id,
+            role: "member",
+            isDefault: false,
+          },
+          select: { id: true },
+        })
       }
 
       await tx.tenantPolicy.create({

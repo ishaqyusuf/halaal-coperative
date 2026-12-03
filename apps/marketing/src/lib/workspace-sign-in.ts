@@ -1,5 +1,5 @@
 import { normalizeCooperativeCodePrefix } from "@halaalvest/utils"
-import { normalizeWorkspaceSlug } from "./signup-flow"
+import { normalizeWorkspaceSlug } from "./workspace-slug"
 
 /**
  * Marketing "Sign in" resolves what a returning admin or member remembers

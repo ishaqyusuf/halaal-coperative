@@ -1,21 +1,12 @@
 "use client"
 
-import { useState } from "react"
+import { Suspense, useState } from "react"
 import {
   cooperativeCountryCodes,
   cooperativeCountryOptions,
-  defaultCooperativeCountry,
   type CooperativeCountry,
 } from "@halaalvest/domain"
-import {
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-  CommandSeparator,
-} from "@halaalvest/ui/components/command"
+import { CountrySearch, prefetchCountrySearch } from "./lazy-country-search"
 import {
   Popover,
   PopoverContent,
@@ -24,12 +15,6 @@ import {
 } from "@halaalvest/ui/components/popover"
 import { ChevronDownIcon, GlobeIcon } from "lucide-react"
 import { countryFlag } from "@/lib/international-phone"
-
-const suggested = [defaultCooperativeCountry] as const
-const others = cooperativeCountryOptions
-  .filter((country) => !(suggested as readonly string[]).includes(country))
-  .slice()
-  .sort((a, b) => a.localeCompare(b, "en"))
 
 /**
  * The cooperative's country: a shadcn combobox (Popover + Command) with flags,
@@ -66,22 +51,6 @@ export function CountryCombobox({
     onBlur?.()
   }
 
-  function renderItem(country: CooperativeCountry) {
-    return (
-      <CommandItem
-        data-checked={country === selected}
-        key={country}
-        onSelect={() => choose(country)}
-        value={`${country} ${cooperativeCountryCodes[country]}`}
-      >
-        <span aria-hidden="true" className="su-flag">
-          {countryFlag(cooperativeCountryCodes[country])}
-        </span>
-        <span className="su-item-name">{country}</span>
-      </CommandItem>
-    )
-  }
-
   return (
     <Popover
       onOpenChange={(next) => {
@@ -91,6 +60,8 @@ export function CountryCombobox({
       open={open}
     >
       <PopoverTrigger
+        onMouseEnter={prefetchCountrySearch}
+        onFocus={prefetchCountrySearch}
         aria-describedby={describedBy}
         aria-invalid={invalid}
         className="su-trigger"
@@ -107,7 +78,10 @@ export function CountryCombobox({
             </>
           ) : (
             <>
-              <GlobeIcon aria-hidden="true" className="size-[18px] text-[var(--muted)]" />
+              <GlobeIcon
+                aria-hidden="true"
+                className="size-[18px] text-[var(--muted)]"
+              />
               <span>Select country</span>
             </>
           )}
@@ -120,22 +94,13 @@ export function CountryCombobox({
         sideOffset={4}
       >
         <PopoverTitle className="sr-only">Cooperative country</PopoverTitle>
-        <Command>
-          <CommandInput
-            aria-label="Search countries"
-            placeholder="Search countries"
+        <Suspense fallback={<span role="status">Loading countries…</span>}>
+          <CountrySearch
+            kind="cooperative"
+            selected={selected}
+            onSelect={choose}
           />
-          <CommandList>
-            <CommandEmpty>No country found.</CommandEmpty>
-            <CommandGroup heading="Suggested">
-              {suggested.map(renderItem)}
-            </CommandGroup>
-            <CommandSeparator />
-            <CommandGroup heading="All countries">
-              {others.map(renderItem)}
-            </CommandGroup>
-          </CommandList>
-        </Command>
+        </Suspense>
       </PopoverContent>
     </Popover>
   )

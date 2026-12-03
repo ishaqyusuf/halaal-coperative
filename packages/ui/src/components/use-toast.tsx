@@ -137,15 +137,28 @@ export const reducer = (state: State, action: Action): State => {
   }
 }
 
-const listeners: Array<(state: State) => void> = []
+const listeners = new Set<() => void>()
+const emptyState: State = { toasts: [] }
+let memoryState = emptyState
 
-let memoryState: State = { toasts: [] }
+function subscribe(listener: () => void) {
+  listeners.add(listener)
+  return () => { listeners.delete(listener) }
+}
+
+function getSnapshot() {
+  return memoryState
+}
+
+function getServerSnapshot() {
+  return emptyState
+}
 
 function dispatch(action: Action) {
   memoryState = reducer(memoryState, action)
 
   for (const listener of listeners) {
-    listener(memoryState)
+    listener()
   }
 }
 
@@ -186,19 +199,7 @@ function toast({ id: providedId, onOpenChange, ...props }: Toast) {
 }
 
 function useToast() {
-  const [state, setState] = React.useState<State>(memoryState)
-
-  React.useEffect(() => {
-    listeners.push(setState)
-
-    return () => {
-      const index = listeners.indexOf(setState)
-
-      if (index > -1) {
-        listeners.splice(index, 1)
-      }
-    }
-  }, [])
+  const state = React.useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot)
 
   return {
     ...state,

@@ -2,7 +2,7 @@
 
 import { getErrorPresentation } from "@halaalvest/errors"
 import { useEffect, useMemo } from "react"
-import { captureMarketingError } from "@/lib/sentry"
+import { loadMarketingSentryClient } from "@/lib/sentry-client"
 import {
   getMarketingErrorReport,
   isServerCapturedMarketingError,
@@ -26,7 +26,9 @@ export default function MarketingError({
 
   useEffect(() => {
     if (!isServerCapturedMarketingError(error)) {
-      captureMarketingError(classifiedError, "marketing.error_boundary")
+      void loadMarketingSentryClient()?.then((client) =>
+        client?.captureMarketingError(classifiedError, "marketing.error_boundary")
+      )
     }
   }, [classifiedError, error])
 

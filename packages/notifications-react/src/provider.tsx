@@ -19,10 +19,11 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@halaalvest/ui/components/sheet"
-import { Toaster } from "@halaalvest/ui/toaster"
 import { toast, useToast } from "@halaalvest/ui/use-toast"
 import {
   createContext,
+  lazy,
+  Suspense,
   type ReactNode,
   use,
   useEffect,
@@ -30,6 +31,10 @@ import {
   useState,
   useSyncExternalStore,
 } from "react"
+
+const Toaster = lazy(() =>
+  import("@halaalvest/ui/toaster").then(({ Toaster }) => ({ default: Toaster }))
+)
 
 type NotificationsContextValue = {
   clear: () => void
@@ -68,7 +73,7 @@ export function NotificationsProvider({
   const [notificationStore] = useState<NotificationStore>(() => store ?? createMemoryNotificationStore())
   const [qaPreviews, setQaPreviews] = useState<QaNotificationPreview[]>([])
   const timersRef = useRef(new Map<string, ReturnType<typeof setTimeout>>())
-  const { dismiss: dismissToast } = useToast()
+  const { dismiss: dismissToast, toasts } = useToast()
 
   function notify(input: NotificationInput) {
     const id = notificationStore.publish(input)
@@ -185,7 +190,11 @@ export function NotificationsProvider({
         onClear={() => setQaPreviews([])}
         previews={qaPreviews}
       />
-      <Toaster />
+      {toasts.length > 0 && (
+        <Suspense fallback={null}>
+          <Toaster />
+        </Suspense>
+      )}
     </NotificationsContext>
   )
 }

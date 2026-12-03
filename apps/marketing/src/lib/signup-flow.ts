@@ -12,13 +12,9 @@ import {
 } from "@halaalvest/utils"
 import { normalizeInternationalPhone } from "./international-phone"
 
-export function normalizeWorkspaceSlug(value: string) {
-  return value
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/(^-|-$)/g, "")
-}
+import { normalizeWorkspaceSlug } from "./workspace-slug"
+
+export { normalizeWorkspaceSlug }
 
 export function createWorkspaceSlugSuggestion(value: string) {
   return normalizeWorkspaceSlug(value)

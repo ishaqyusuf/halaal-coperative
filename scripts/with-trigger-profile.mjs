@@ -60,9 +60,15 @@ if (
   process.exit(1)
 }
 
+// Bun hoists the workspace's trigger.dev into the root node_modules, so a
+// fresh install (such as the release's clean copy) has no package-local bin.
+const repoRoot = fileURLToPath(new URL("../", import.meta.url))
 const commandBin =
   finalCommand[0] === "trigger"
-    ? join(process.cwd(), "node_modules", ".bin", "trigger")
+    ? ([
+        join(process.cwd(), "node_modules", ".bin", "trigger"),
+        join(repoRoot, "node_modules", ".bin", "trigger"),
+      ].find((candidate) => existsSync(candidate)) ?? "")
     : finalCommand[0]
 const executable = existsSync(commandBin) ? commandBin : finalCommand[0]
 if (command[1] === "deploy" && !existsSync(commandBin)) {

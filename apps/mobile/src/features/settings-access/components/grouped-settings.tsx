@@ -1,4 +1,4 @@
-import { initialsFor } from "@/components/ui/list-card"
+import { avatarClassesFor, initialsFor } from "@/components/ui/list-card"
 import { Icon } from "@/components/ui/icon"
 import { Pressable } from "@/components/ui/pressable"
 import { Text } from "@/components/ui/text"
@@ -77,15 +77,17 @@ export function SettingsAvatar({
   name: string
   large?: boolean
 }) {
+  const tint = avatarClassesFor(name)
   return (
     <View
       className={cn(
-        "shrink-0 items-center justify-center rounded-full bg-accent",
+        "shrink-0 items-center justify-center rounded-full",
+        tint.surface,
         large ? "size-[48px] self-start" : "size-[30px]"
       )}
     >
       <Text
-        className="text-accent-foreground"
+        className={tint.text}
         variant={large ? "section" : "caption"}
       >
         {initialsFor(name)}

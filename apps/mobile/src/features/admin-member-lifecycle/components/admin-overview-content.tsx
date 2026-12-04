@@ -1,7 +1,12 @@
 import { EmptyState } from "@/components/app/empty-state"
 import { ScreenHero } from "@/components/app/screen-shell"
 import { Icon } from "@/components/ui/icon"
-import { initialsFor, ListCard, TintedAvatar } from "@/components/ui/list-card"
+import {
+  avatarClassesFor,
+  initialsFor,
+  ListCard,
+  TintedAvatar,
+} from "@/components/ui/list-card"
 import { Pressable } from "@/components/ui/pressable"
 import { SectionHeader } from "@/components/ui/section-header"
 import { Skeleton, SkeletonGroup } from "@/components/ui/skeleton"
@@ -10,6 +15,7 @@ import { Text } from "@/components/ui/text"
 import { useColors } from "@/hooks/use-color"
 import { useLargeTextLayout } from "@/hooks/use-large-text-layout"
 import { cn } from "@/lib/utils"
+import { WorkspaceSwitchButton } from "@/features/settings-access/public/workspace-switch-button"
 import { type Href, useRouter } from "expo-router"
 import { View } from "react-native"
 import type {
@@ -167,12 +173,15 @@ export function AdminOverviewHero({
         <Pressable
           accessibilityLabel={`${userName}, account`}
           accessibilityRole="button"
-          className="size-[44px] items-center justify-center rounded-full bg-brand-warm"
+          className={cn(
+            "size-[44px] items-center justify-center rounded-full",
+            avatarClassesFor(userName || "AD").surface
+          )}
           haptic
           href={ACCOUNT_HREF}
           testID="admin-overview-account"
         >
-          <Text className="text-hero-mark-foreground" variant="label">
+          <Text className={avatarClassesFor(userName || "AD").text} variant="label">
             {initialsFor(userName) || "AD"}
           </Text>
         </Pressable>
@@ -199,6 +208,7 @@ export function AdminOverviewHero({
             </Text>
           </View>
         ) : null}
+        <WorkspaceSwitchButton testID="admin-overview-switch-workspace" />
       </View>
 
       {loading ? (

@@ -115,6 +115,18 @@ export function initialsFor(name: string) {
   return letters.toUpperCase()
 }
 
+/**
+ * Background and text classes for a person's avatar, picked from their two
+ * initials so the same person keeps one colour on every screen.
+ */
+export function avatarClassesFor(name: string) {
+  const tint = avatarTintFor(initialsFor(name) || name)
+  return {
+    surface: AVATAR_CLASSES[tint.background],
+    text: AVATAR_TEXT_CLASSES[tint.foreground],
+  }
+}
+
 /** 40pt tinted avatar with initials or an icon (radius 14). */
 export function TintedAvatar({
   icon,
@@ -125,7 +137,7 @@ export function TintedAvatar({
   name: string
   size?: 40 | 44 | 52 | 56
 }) {
-  const tint = avatarTintFor(name)
+  const tint = avatarClassesFor(name)
   return (
     <View
       accessible={false}
@@ -137,17 +149,17 @@ export function TintedAvatar({
           52: "size-[52px]",
           56: "size-[56px]",
         }[size],
-        AVATAR_CLASSES[tint.background]
+        tint.surface
       )}
     >
       {icon ? (
         <Icon
-          className={cn("size-base", AVATAR_TEXT_CLASSES[tint.foreground])}
+          className={cn("size-base", tint.text)}
           name={icon}
         />
       ) : (
         <Text
-          className={AVATAR_TEXT_CLASSES[tint.foreground]}
+          className={tint.text}
           variant={size > 44 ? "title" : "section"}
         >
           {initialsFor(name)}

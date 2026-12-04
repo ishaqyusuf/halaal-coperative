@@ -171,12 +171,16 @@ export function buildMemberHomePresentation(
       severity: item.severity,
     })),
     canRecordPayment: home.actions?.canRecordPayment === true,
-    readiness: {
+    // Once KYC is complete the readiness strip has nothing left to ask for.
+    readiness:
+      home.readiness.status === "ready"
+        ? null
+        : {
       detail: home.readiness.detail,
       label: readinessLabels[home.readiness.status],
       percentage: Math.min(100, Math.max(0, home.readiness.percentage)),
       status: home.readiness.status,
-    },
+          },
     services: home.services.map((service) => ({
       href: serviceHrefs[service.key],
       icon: service.icon,

@@ -61,6 +61,15 @@ describe("member home presentation", () => {
       percentage: 72,
       status: "needs_attention",
     })
+    expect(
+      buildMemberHomePresentation(
+        {
+          ...home,
+          readiness: { detail: "Verified", percentage: 100, status: "ready" },
+        },
+        "NGN"
+      ).readiness
+    ).toBeNull()
     // Plans and Shares always show (T31), as empty states when absent.
     expect(view.stats.map((stat) => [stat.key, stat.href, stat.empty?.action ?? null])).toEqual([
       ["commitment", "/(member)/(tabs)/commitments", "Set up"],

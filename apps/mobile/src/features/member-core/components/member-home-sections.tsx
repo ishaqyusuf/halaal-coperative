@@ -1,6 +1,6 @@
 import { ScreenHero } from "@/components/app/screen-shell"
 import { Icon } from "@/components/ui/icon"
-import { initialsFor, ListCard } from "@/components/ui/list-card"
+import { avatarClassesFor, initialsFor, ListCard } from "@/components/ui/list-card"
 import { Pressable } from "@/components/ui/pressable"
 import { SectionHeader } from "@/components/ui/section-header"
 import { Skeleton, SkeletonGroup } from "@/components/ui/skeleton"
@@ -9,6 +9,7 @@ import { useColors } from "@/hooks/use-color"
 import { useLargeTextLayout } from "@/hooks/use-large-text-layout"
 import type { MobileProfile } from "@/lib/session-store"
 import { cn } from "@/lib/utils"
+import { WorkspaceSwitchButton } from "@/features/settings-access/public/workspace-switch-button"
 import { type Href, useRouter } from "expo-router"
 import { View } from "react-native"
 import type {
@@ -215,6 +216,7 @@ export function MemberHomeHero({
 }) {
   const largeText = useLargeTextLayout()
   const firstName = profile.user.name.trim().split(/\s+/)[0] || "Member"
+  const avatar = avatarClassesFor(profile.user.name || "HV")
   const router = useRouter()
 
   return (
@@ -228,13 +230,16 @@ export function MemberHomeHero({
             accessibilityHint="Opens your account, settings and support"
             accessibilityLabel={`Account and menu, ${profile.user.name}`}
             accessibilityRole="button"
-            className="size-[44px] items-center justify-center rounded-full bg-hero-foreground/15"
+            className={cn(
+              "size-[44px] items-center justify-center rounded-full",
+              avatar.surface
+            )}
             haptic
             hitSlop={4}
             onPress={() => router.push(ACCOUNT_HREF)}
             testID="member-home-avatar"
           >
-            <Text className="text-hero-foreground" variant="label">
+            <Text className={avatar.text} variant="label">
               {initialsFor(profile.user.name) || "HV"}
             </Text>
           </Pressable>
@@ -265,6 +270,7 @@ export function MemberHomeHero({
           </Text>
         </View>
         <View className="flex-row gap-[8px]">
+          <WorkspaceSwitchButton testID="member-home-switch-workspace" />
           <HeroSearchButton />
           <HeroBellButton badge={unreadBadge} />
         </View>
